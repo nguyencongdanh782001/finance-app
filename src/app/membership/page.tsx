@@ -170,8 +170,7 @@ export default function MembershipPage() {
             <div className="mt-6">
               <div className="flex justify-between gap-3 text-sm">
                 <span>
-                  Chi tiêu hợp lệ:{" "}
-                  <strong>{money(data.eligibleSpend)}</strong>
+                  Chi tiêu hợp lệ: <strong>{money(data.eligibleSpend)}</strong>
                 </span>
                 <span>{progress}%</span>
               </div>
@@ -190,11 +189,15 @@ export default function MembershipPage() {
                     {money(data.remainingSpend)}
                   </strong>{" "}
                   để đạt hạng{" "}
-                  <strong className="text-[#A43E5F]">{data.nextRank.name}</strong>
+                  <strong className="text-[#A43E5F]">
+                    {data.nextRank.name}
+                  </strong>
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                   <div className="rounded-lg bg-[#FAF8F8] p-3">
-                    <p className="text-[#8B7A80]">{data.currentRank?.name || "Bắt đầu"}</p>
+                    <p className="text-[#8B7A80]">
+                      {data.currentRank?.name || "Bắt đầu"}
+                    </p>
                     <strong>{money(data.currentRank?.minSpend || 0)}</strong>
                   </div>
                   <div className="rounded-lg bg-[#FAF8F8] p-3 text-right">

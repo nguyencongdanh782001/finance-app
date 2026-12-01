@@ -90,7 +90,7 @@ function CartItemRow({
       className={`group relative grid grid-cols-[88px_minmax(0,1fr)] gap-4 border-b border-[#EAE1E4] px-3 py-5 last:border-b-0 sm:grid-cols-[104px_minmax(0,1fr)] sm:px-5 sm:py-6 lg:grid-cols-[32px_112px_minmax(0,1fr)_112px_120px_128px_40px] lg:items-center lg:gap-4 lg:px-4 lg:py-7 ${selected ? "bg-[#FFF9FB] after:absolute after:inset-y-0 after:left-0 after:w-0.5 after:bg-[#D96C8A]" : "hover:bg-[#FDFBFB]"}`}
     >
       <label
-        className="absolute left-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-white/95 shadow-[0_2px_8px_rgba(45,34,38,0.12)] lg:static lg:ml-[-6px] lg:rounded-none lg:bg-transparent lg:shadow-none"
+        className="absolute left-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-white/95 shadow-[0_2px_8px_rgba(45,34,38,0.12)] lg:static lg:-ml-1.5 lg:rounded-none lg:bg-transparent lg:shadow-none"
         aria-label={`Chọn ${item.title}`}
       >
         <input
@@ -103,7 +103,7 @@ function CartItemRow({
       </label>
       <Link
         href={productHref}
-        className="block aspect-[3/4] overflow-hidden rounded-[10px] bg-[#F5EEF0]"
+        className="block aspect-3/4 overflow-hidden rounded-[10px] bg-[#F5EEF0]"
       >
         <img
           src={item.imageUrl}
@@ -128,7 +128,7 @@ function CartItemRow({
             <Trash2 className="size-4" />
           </button>
         </div>
-        <p className="mt-1.5 truncate text-[11px] text-[#786A70] sm:text-xs">
+        <p className="mt-1.5 truncate text-11px text-[#786A70] sm:text-xs">
           {item.variantLabel || "Biến thể"}
           {item.sku ? ` · SKU: ${item.sku}` : ""}
         </p>
@@ -156,7 +156,7 @@ function CartItemRow({
             pending={pending}
           />
           <div className="text-right">
-            <span className="block text-[10px] font-medium uppercase tracking-[0.08em] text-[#998B91]">
+            <span className="block text-10px font-medium uppercase tracking-[0.08em] text-[#998B91]">
               {pending ? "Đang lưu..." : "Thành tiền"}
             </span>
             <strong className="block text-base font-extrabold text-[#A43E5F]">
@@ -209,7 +209,7 @@ function OrderSummary({
 }) {
   return (
     <aside className="h-fit rounded-2xl border border-[#E6DDE0] border-t-2 border-t-[#D96C8A] bg-white p-5 shadow-[0_12px_36px_rgba(83,45,58,0.06)] sm:p-6 lg:sticky lg:top-24">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D96C8A]">
+      <p className="text-11px font-bold uppercase tracking-[0.18em] text-[#D96C8A]">
         Đơn hàng của bạn
       </p>
       <h2 className="mt-2 text-xl font-extrabold text-[#2D2226]">
@@ -333,7 +333,7 @@ export default function CartPage() {
     return (
       <StorefrontShell>
         <main className="pb-24">
-          <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-330 px-4 py-10 sm:px-6 lg:px-8">
             <div className="storefront-skeleton h-4 w-24" />
             <div className="storefront-skeleton mt-5 h-9 w-40" />
             <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -354,7 +354,7 @@ export default function CartPage() {
   return (
     <StorefrontShell>
       <main className="pb-32">
-        <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <div className="mx-auto max-w-330 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
           <nav className="text-xs text-[#998B91]">
             <Link href="/" className="hover:text-[#D96C8A]">
               Trang chủ
@@ -363,7 +363,7 @@ export default function CartPage() {
           </nav>
           <div className="mt-8 flex items-end justify-between gap-5">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#D96C8A]">
+              <p className="text-11px font-bold uppercase tracking-[0.22em] text-[#D96C8A]">
                 Your selection
               </p>
               <h1 className="mt-2 font-serif text-4xl leading-none tracking-[-0.03em] text-[#2D2226] sm:text-5xl">
@@ -411,7 +411,7 @@ export default function CartPage() {
                     </button>
                   ) : null}
                 </div>
-                <div className="hidden grid-cols-[32px_112px_minmax(0,1fr)_112px_120px_128px_40px] items-center gap-4 border-b border-[#EAE1E4] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#998B91] lg:grid">
+                <div className="hidden grid-cols-[32px_112px_minmax(0,1fr)_112px_120px_128px_40px] items-center gap-4 border-b border-[#EAE1E4] px-5 py-3 text-10px font-semibold uppercase tracking-[0.12em] text-[#998B91] lg:grid">
                   <span />
                   <span>Ảnh</span>
                   <span>Sản phẩm</span>
@@ -481,7 +481,7 @@ export default function CartPage() {
               Tất cả
             </label>
             <div className="min-w-0 flex-1 border-l border-[#EAE1E4] pl-3">
-              <p className="text-[11px] text-[#998B91]">Tổng thanh toán</p>
+              <p className="text-11px text-[#998B91]">Tổng thanh toán</p>
               <p className="truncate text-base font-extrabold text-[#A43E5F]">
                 {money(total)}
               </p>
@@ -496,7 +496,7 @@ export default function CartPage() {
             </button>
           </div>
           {error ? (
-            <p className="mx-auto mt-2 max-w-xl text-right text-[11px] font-semibold text-[#C84F64]">
+            <p className="mx-auto mt-2 max-w-xl text-right text-11px font-semibold text-[#C84F64]">
               {error}
             </p>
           ) : null}

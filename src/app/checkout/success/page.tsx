@@ -15,7 +15,7 @@ export default async function CheckoutSuccess({
       <main className="relative isolate overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-[#FCEEF3] blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-80 w-2xl -translate-x-1/2 rounded-full bg-[#FCEEF3] blur-3xl"
         />
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-[#EAE1E4] bg-white shadow-[0_24px_70px_rgba(77,47,58,0.10)] lg:grid-cols-[1.1fr_0.9fr]">
@@ -64,7 +64,7 @@ export default async function CheckoutSuccess({
             <aside className="relative overflow-hidden bg-[#F8F1EE] p-6 sm:p-10 lg:p-12">
               <div
                 aria-hidden="true"
-                className="absolute -right-20 -top-20 size-64 rounded-full border-[24px] border-white/60"
+                className="absolute -right-20 -top-20 size-64 rounded-full border-24 border-white/60"
               />
               <div
                 aria-hidden="true"

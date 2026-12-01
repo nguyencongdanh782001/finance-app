@@ -15,28 +15,187 @@ const dateAt = (n) => { const d = new Date(start); d.setUTCDate(d.getUTCDate() +
 const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 const weeks = [
-  ['Khởi động dự án', 'Project kickoff và thống nhất mục tiêu'], ['Phạm vi dự án', 'Xác định phạm vi, đầu ra và tiêu chí thành công'],
-  ['Phân tích yêu cầu', 'Thu thập yêu cầu từ các bên liên quan'], ['Ưu tiên yêu cầu', 'Phân loại và chốt backlog ưu tiên'],
-  ['Thiết kế giải pháp', 'Thiết kế kiến trúc và quy trình tổng thể'], ['Duyệt thiết kế', 'Review và phê duyệt thiết kế'],
-  ['Chuẩn bị triển khai', 'Chuẩn bị dữ liệu, môi trường và tài nguyên'], ['Phát triển giai đoạn 1', 'Triển khai hạng mục chính - giai đoạn 1'],
-  ['Kiểm thử giai đoạn 1', 'Kiểm tra nội bộ và xử lý lỗi giai đoạn 1'], ['Phát triển giai đoạn 2', 'Triển khai hạng mục chính - giai đoạn 2'],
-  ['Tích hợp hệ thống', 'Tích hợp các hạng mục và xử lý vấn đề phát sinh'], ['Nghiệm thu nội bộ', 'Kiểm thử tổng thể và nghiệm thu nội bộ'],
-  ['Đào tạo', 'Đào tạo người dùng và chuẩn bị tài liệu'], ['Bàn giao', 'Bàn giao kết quả và hoàn thiện hồ sơ'], ['Đóng dự án', 'Tổng kết, đánh giá và đóng dự án'],
+  {
+    phase: 'Khảo sát và khởi tạo',
+    summary: 'Chốt phạm vi Finance App, vai trò người dùng và tiêu chí nghiệm thu.',
+    tasks: [
+      ['Phỏng vấn nghiệp vụ cửa hàng và lập backlog theo module', 'Analysis', 'Analysis', '1'],
+      ['Thiết lập repository, môi trường dev/staging và quy ước branch', 'Implement', 'DevOps', '1'],
+      ['Thiết kế sitemap User / Admin và luồng chính trên Figma', 'Implement', 'UX/UI', '2'],
+      ['Review phạm vi, rủi ro và tiêu chí nghiệm thu với stakeholder', 'Release', 'Handover', '1'],
+    ],
+  },
+  {
+    phase: 'Tài khoản và phân quyền',
+    summary: 'Xây dựng đăng ký, đăng nhập, phiên đăng nhập và bảo vệ route.',
+    tasks: [
+      ['User UI: đăng ký, đăng nhập, đăng xuất và quên mật khẩu', 'Implement', 'Frontend', '2'],
+      ['Backend/API: OTP/email, hash mật khẩu, access token và refresh token', 'Implement', 'Backend', '2'],
+      ['Admin UI: form đăng nhập, guard khu vực /admin và màn hình lỗi quyền', 'Implement', 'Frontend', '1'],
+      ['Database: User, Session, Role; test auth và phân quyền User/Admin', 'Test', 'QC', '2'],
+    ],
+  },
+  {
+    phase: 'Catalog sản phẩm',
+    summary: 'Hoàn thiện quản lý sản phẩm, biến thể, hình ảnh và danh mục.',
+    tasks: [
+      ['Admin UI: danh sách sản phẩm, tìm kiếm, lọc và phân trang', 'Implement', 'Frontend', '2'],
+      ['Admin UI: tạo/sửa sản phẩm, giá vốn, giá bán, tồn kho và biến thể', 'Implement', 'Frontend', '2'],
+      ['Backend/API + database: Product, ProductVariant, Category và upload ảnh', 'Implement', 'Backend', '2'],
+      ['Test CRUD sản phẩm, validation giá/tồn kho và dữ liệu biến thể', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Website người dùng',
+    summary: 'Xây dựng trang cửa hàng để khách xem, tìm kiếm và xem chi tiết sản phẩm.',
+    tasks: [
+      ['User UI: trang chủ, header, menu danh mục và khu vực sản phẩm nổi bật', 'Implement', 'Frontend', '2'],
+      ['User UI: danh sách sản phẩm, tìm kiếm, lọc theo danh mục và giá', 'Implement', 'Frontend', '2'],
+      ['User UI: chi tiết sản phẩm, chọn màu/size, giá và tồn kho', 'Implement', 'Frontend', '2'],
+      ['API catalog, responsive test và kiểm tra trạng thái hết hàng', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Giỏ hàng và checkout',
+    summary: 'Hoàn thiện giỏ hàng, địa chỉ nhận và tạo đơn hàng online.',
+    tasks: [
+      ['User UI: giỏ hàng, cập nhật số lượng, xóa sản phẩm và tính tạm tính', 'Implement', 'Frontend', '2'],
+      ['User UI: checkout, địa chỉ giao hàng và lựa chọn phương thức thanh toán', 'Implement', 'Frontend', '2'],
+      ['Backend/API: validate giỏ hàng, tồn kho, phí giao hàng và tạo Order/OrderItem', 'Implement', 'Backend', '2'],
+      ['Test checkout lỗi tồn kho, giá thay đổi và tạo đơn thành công', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Khuyến mãi và membership',
+    summary: 'Triển khai mã giảm giá, giảm theo membership và hiển thị số tiền đã giảm.',
+    tasks: [
+      ['Admin UI: CRUD mã giảm giá, thời hạn, hạn mức và loại giảm', 'Implement', 'Frontend', '2'],
+      ['User UI: chọn/nhập coupon tại checkout và hiển thị tiền được giảm', 'Implement', 'Frontend', '1'],
+      ['Backend/API + database: validate coupon, redemption và membership discount', 'Implement', 'Backend', '2'],
+      ['Test coupon hết hạn, vượt hạn mức, cộng dồn giảm và hoàn tiền', 'Test', 'QC', '2'],
+    ],
+  },
+  {
+    phase: 'Thanh toán và vận chuyển',
+    summary: 'Tích hợp thanh toán, phí vận chuyển và cập nhật trạng thái đơn.',
+    tasks: [
+      ['Admin UI: cấu hình thanh toán, vận chuyển và khuyến mãi phí ship', 'Implement', 'Frontend', '2'],
+      ['Backend/API: tạo payment session, callback/webhook và xác thực chữ ký', 'Implement', 'Backend', '2'],
+      ['Backend/API: tính phí ship, lưu quote và cập nhật trạng thái giao hàng', 'Implement', 'Backend', '2'],
+      ['Test payment success/fail, callback lặp và đơn COD/online', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Quản lý đơn hàng Admin',
+    summary: 'Xây dựng màn hình admin theo dõi và xử lý đơn online.',
+    tasks: [
+      ['Admin UI: danh sách đơn, tìm kiếm, lọc trạng thái và lọc thanh toán', 'Implement', 'Frontend', '2'],
+      ['Admin UI: chi tiết đơn, khách nhận hàng, sản phẩm và lịch sử trạng thái', 'Implement', 'Frontend', '2'],
+      ['Backend/API: đổi trạng thái, hủy đơn, hoàn tiền và cập nhật tồn kho', 'Implement', 'Backend', '2'],
+      ['Test vòng đời đơn Pending đến Completed/Cancelled/Refunded', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Bán hàng tại shop',
+    summary: 'Hoàn thiện tạo đơn offline, giảm giá tại shop và quản lý thanh toán.',
+    tasks: [
+      ['Admin UI: tạo đơn tại shop, chọn sản phẩm/biến thể và khách hàng', 'Implement', 'Frontend', '2'],
+      ['Admin UI: nhập giảm tiền, coupon, tiền khách trả và tiền còn thiếu', 'Implement', 'Frontend', '1'],
+      ['Backend/API: tạo/sửa đơn offline, trừ tồn kho và tính lợi nhuận', 'Implement', 'Backend', '2'],
+      ['Test đơn tại shop, in/xuất hóa đơn và kiểm tra số liệu doanh thu', 'Test', 'QC', '2'],
+    ],
+  },
+  {
+    phase: 'Tài chính ngày và tháng',
+    summary: 'Xây dựng dashboard doanh thu, chi phí và báo cáo tài chính.',
+    tasks: [
+      ['Admin UI: chi tiết ngày, doanh thu tiền mặt/chuyển khoản và sản phẩm bán', 'Implement', 'Frontend', '2'],
+      ['Admin UI: chi tiết tháng, thêm/sửa/xóa chi phí và tổng hợp kết quả', 'Implement', 'Frontend', '2'],
+      ['Backend/API: tổng hợp doanh thu, chi phí, lợi nhuận và dữ liệu theo ngày', 'Implement', 'Backend', '2'],
+      ['Test đối soát đơn hàng, chi phí và số còn lại cuối tháng', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Báo cáo và hóa đơn',
+    summary: 'Chuẩn hóa hóa đơn và xuất báo cáo Excel phục vụ vận hành.',
+    tasks: [
+      ['Admin UI: xem trước, phát hành, tải PDF và in hóa đơn', 'Implement', 'Frontend', '2'],
+      ['Backend/API: invoice snapshot, số hóa đơn, trạng thái và public invoice URL', 'Implement', 'Backend', '2'],
+      ['Backend/API: xuất Excel sản phẩm bán, chi phí và sheet tổng hợp tháng', 'Implement', 'Backend', '2'],
+      ['Test số liệu Excel: doanh thu - chi phí = số tiền còn lại', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Nội dung và chăm sóc khách hàng',
+    summary: 'Hoàn thiện banner, chính sách, đánh giá và dữ liệu hỗ trợ khách hàng.',
+    tasks: [
+      ['Admin UI: quản lý banner, chính sách và nội dung hiển thị website', 'Implement', 'Frontend', '2'],
+      ['User UI: trang chính sách, đánh giá sản phẩm và lịch sử đánh giá', 'Implement', 'Frontend', '2'],
+      ['Backend/API + database: moderation đánh giá, trạng thái duyệt và nội dung', 'Implement', 'Backend', '2'],
+      ['Test quyền admin, nội dung rỗng và hiển thị mobile', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Thông báo và vận hành',
+    summary: 'Bổ sung thông báo admin/user và công cụ vận hành hệ thống.',
+    tasks: [
+      ['Admin UI/User UI: trung tâm thông báo, badge chưa đọc và trạng thái đọc', 'Implement', 'Frontend', '2'],
+      ['Backend/API: tạo notification khi có đơn mới, thanh toán và cập nhật đơn', 'Implement', 'Backend', '2'],
+      ['Backend: cron/outbox gửi email hoặc push và retry khi lỗi', 'Implement', 'Backend', '2'],
+      ['Test notification duplicate, retry và quyền xem dữ liệu', 'Test', 'QC', '1'],
+    ],
+  },
+  {
+    phase: 'Tích hợp và bảo mật',
+    summary: 'Tích hợp toàn hệ thống, rà soát bảo mật và hiệu năng các luồng chính.',
+    tasks: [
+      ['Integration test: User mua hàng từ catalog đến thanh toán và theo dõi đơn', 'Test', 'QC', '2'],
+      ['Integration test: Admin xử lý đơn, cập nhật kho và xem báo cáo tài chính', 'Test', 'QC', '2'],
+      ['Security review: auth, phân quyền, validation, upload và API abuse', 'Test', 'Security', '2'],
+      ['Performance check: truy vấn danh sách sản phẩm, dashboard và export', 'Test', 'Performance', '1'],
+    ],
+  },
+  {
+    phase: 'UAT và sửa lỗi',
+    summary: 'Chạy nghiệm thu theo kịch bản thực tế và đóng các lỗi còn lại.',
+    tasks: [
+      ['Chuẩn bị UAT checklist cho User và Admin theo từng module', 'Analysis', 'Analysis', '1'],
+      ['Thực thi UAT: đăng ký, mua hàng, thanh toán, xử lý đơn và báo cáo', 'Test', 'QC', '2'],
+      ['Phân loại lỗi, sửa frontend/backend và cập nhật test regression', 'Implement', 'Bugfix', '2'],
+      ['Xác nhận tiêu chí nghiệm thu và chốt danh sách known issues', 'Release', 'Handover', '1'],
+    ],
+  },
+  {
+    phase: 'Triển khai và bàn giao',
+    summary: 'Đưa hệ thống lên production, hướng dẫn vận hành và hoàn thiện tài liệu.',
+    tasks: [
+      ['Chuẩn bị production env, secret, database migration và backup/rollback', 'Implement', 'DevOps', '2'],
+      ['Deploy frontend/backend, kiểm tra health check và log lỗi', 'Release', 'Release', '2'],
+      ['Đào tạo admin: sản phẩm, đơn hàng, chi phí, báo cáo và hóa đơn', 'Release', 'Training', '1'],
+      ['Bàn giao source, tài liệu API, tài liệu vận hành và biên bản nghiệm thu', 'Release', 'Handover', '2'],
+    ],
+  },
 ];
 
 const taskRows = [];
 let taskId = 1600;
-weeks.forEach(([phase, summary], wi) => {
+weeks.forEach(({ phase, summary, tasks }, wi) => {
   const s = wi * 7;
   taskRows.push({ parent: true, week: wi + 1, phase, summary, start: s, end: s + 6 });
-  const detail = [
-    { level3: 'Analysis', level4: 'Analysis', task: `Làm rõ yêu cầu và tiêu chí nghiệm thu: ${phase}`, type: 'Analysis', assignee: 'Tôi', est: 1, start: s, end: s },
-    { level3: 'Implement', level4: 'Frontend', task: `Cập nhật giao diện và luồng người dùng: ${phase}`, type: 'Frontend', assignee: 'Tôi', est: 2, start: s + 1, end: s + 2 },
-    { level3: 'Implement', level4: 'Backend', task: `Triển khai xử lý nghiệp vụ và tích hợp dữ liệu: ${phase}`, type: 'Frontend', assignee: 'Tôi', est: 2, start: s + 2, end: s + 3 },
-    { level3: 'Test', level4: 'Execute TC', task: `Soạn và thực thi test case: ${phase}`, type: 'QC', assignee: 'Tôi', est: 1, start: s + 4, end: s + 4 },
-    { level3: 'Test', level4: 'Regression', task: `Sửa lỗi, regression test và xác nhận hoàn tất: ${phase}`, type: 'QC', assignee: 'Tôi', est: 1, start: s + 5, end: s + 5 },
-    { level3: 'Release', level4: 'Handover', task: `Cập nhật tài liệu và chốt kết quả tuần ${wi + 1}`, type: 'Release', assignee: 'Tôi', est: 1, start: s + 6, end: s + 6 },
-  ].map((item) => ({ ...item, week: wi + 1, phase, summary, taskId: ++taskId }));
+  const detail = tasks.map(([task, level3, level4, est], taskIndex) => ({
+    level3,
+    level4,
+    task,
+    type: level4 === 'Frontend' || level4 === 'UX/UI' ? 'Frontend' : level3 === 'Test' ? 'QC' : level3 === 'Release' ? 'Release' : level4,
+    assignee: 'Tôi',
+    est: Number(est),
+    start: s + Math.min(taskIndex, 5),
+    end: s + Math.min(taskIndex + Math.max(Number(est) - 1, 0), 6),
+    week: wi + 1,
+    phase,
+    summary,
+    taskId: ++taskId,
+  }));
   taskRows.push(...detail);
 });
 
@@ -93,4 +252,4 @@ const legendRow = sch.getRow(sch.rowCount + 2); legendRow.getCell(2).value = 'Le
 [['Frontend', C.green], ['QC', C.purple], ['Release / Milestone', C.orange]].forEach(([label, color], i) => { const c1 = legendRow.getCell(3 + i * 2); const c2 = legendRow.getCell(4 + i * 2); c1.value = label; c2.value = ''; fill(c2, color); base(c1); base(c2); });
 sch.columns = [{ width: 5 }, { width: 15 }, { width: 23 }, { width: 8 }, { width: 8 }, { width: 8 }, { width: 9 }, { width: 10 }]; for (let i = 0; i < days; i++) sch.getColumn(timelineStartCol + i).width = 3.3;
 for (const sheet of [wbs, sch]) { sheet.properties.defaultRowHeight = 20; sheet.pageSetup.orientation = 'landscape'; sheet.pageSetup.fitToPage = true; sheet.pageSetup.fitToWidth = 1; sheet.pageSetup.fitToHeight = 0; sheet.headerFooter.oddFooter = '&LFinance App - WBS / Schedule&RPage &P / &N'; }
-const out = path.join(__dirname, '..', 'schedule_15_tuan_thang_08_2026.xlsx'); wb.xlsx.writeFile(out).then(() => console.log(out));
+const out = path.join(__dirname, '..', 'docs', 'schedule_15_tuan_thang_08_2026.xlsx'); wb.xlsx.writeFile(out).then(() => console.log(out));

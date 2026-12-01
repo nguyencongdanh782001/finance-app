@@ -124,11 +124,11 @@ export default function StorefrontHeader() {
 
   return (
     <>
-      <div className="bg-[#2F2529] px-4 py-2 text-center text-[11px] font-bold tracking-wide text-white sm:text-xs">
+      <div className="bg-[#2F2529] px-4 py-2 text-center text-11px font-bold tracking-wide text-white sm:text-xs">
         {announcement}
       </div>
       <header className="sticky top-0 z-40 border-b border-[#EAE1E4] bg-[#FAF8F8]/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-start gap-2 px-3 sm:h-[68px] sm:px-6 lg:justify-between lg:gap-8 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-start gap-2 px-3 sm:h-17 sm:px-6 lg:justify-between lg:gap-8 lg:px-8">
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
@@ -141,7 +141,7 @@ export default function StorefrontHeader() {
             <Link
               href="/"
               aria-label="Quỳnh Nhi Store"
-              className="flex h-11 w-[130px] items-center sm:w-[160px] lg:w-[174px]"
+              className="flex h-11 w-32.5 items-center sm:w-40 lg:w-43.5"
             >
               <Image
                 src="/logo-quynh-nhi-store.svg"
@@ -187,8 +187,8 @@ export default function StorefrontHeader() {
                   <UserRound className="size-5" />
                 </button>
                 {accountOpen && (
-                  <div className="absolute right-[-0.35rem] top-[calc(100%+0.85rem)] z-50 w-64 overflow-hidden rounded-[22px] border border-[#EAE1E4] bg-[#FFFDFC] p-2 shadow-[0_18px_45px_rgba(77,47,58,0.14)] before:absolute before:right-5 before:top-[-7px] before:size-3 before:rotate-45 before:border-l before:border-t before:border-[#EAE1E4] before:bg-[#FFFDFC]">
-                    <div className="relative z-10 flex items-center gap-3 rounded-[16px] bg-[#FFF3F6] px-3.5 py-3">
+                  <div className="absolute right-[-0.35rem] top-[calc(100%+0.85rem)] z-50 w-64 overflow-hidden rounded-[22px] border border-[#EAE1E4] bg-[#FFFDFC] p-2 shadow-[0_18px_45px_rgba(77,47,58,0.14)] before:absolute before:right-5 before:-top-1.75 before:size-3 before:rotate-45 before:border-l before:border-t before:border-[#EAE1E4] before:bg-[#FFFDFC]">
+                    <div className="relative z-10 flex items-center gap-3 rounded-3xl bg-[#FFF3F6] px-3.5 py-3">
                       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold text-[#A43E5F]">
                         {(user?.displayName || "KH")
                           .split(" ")
@@ -246,7 +246,7 @@ export default function StorefrontHeader() {
               >
                 <Heart className="size-5" />
                 {favoriteCount > 0 && (
-                  <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#D96C8A] px-1 text-center text-[10px] font-bold leading-4 text-white">
+                  <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#D96C8A] px-1 text-center text-10px font-bold leading-4 text-white">
                     {badge(favoriteCount)}
                   </span>
                 )}
@@ -258,7 +258,7 @@ export default function StorefrontHeader() {
               >
                 <ShoppingBag className="size-5" />
                 {count > 0 && (
-                  <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#D96C8A] px-1 text-center text-[10px] font-bold leading-4 text-white">
+                  <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#D96C8A] px-1 text-center text-10px font-bold leading-4 text-white">
                     {badge(count)}
                   </span>
                 )}
