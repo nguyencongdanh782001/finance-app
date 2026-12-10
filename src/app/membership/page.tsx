@@ -40,6 +40,11 @@ type MembershipData = {
 };
 
 const money = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
+const percentage = (value: number) =>
+  `${value.toLocaleString("vi-VN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })}%`;
 const date = (value: string) => new Date(value).toLocaleDateString("vi-VN");
 
 function MembershipSkeleton() {
@@ -172,7 +177,7 @@ export default function MembershipPage() {
                 <span>
                   Chi tiêu hợp lệ: <strong>{money(data.eligibleSpend)}</strong>
                 </span>
-                <span>{progress}%</span>
+                <span>{percentage(progress)}</span>
               </div>
               <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#F3E7EA]">
                 <div

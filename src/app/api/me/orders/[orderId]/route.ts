@@ -29,7 +29,7 @@ export async function GET(
   }
 
   const order = await prisma.order.findFirst({
-    where: { id: orderId, userId, source: "ONLINE" },
+    where: { id: orderId, userId },
     select: {
       id: true,
       orderNumber: true,

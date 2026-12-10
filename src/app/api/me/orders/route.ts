@@ -89,7 +89,6 @@ export async function GET(request: Request) {
   const search = params.get("search")?.trim();
   const where = {
     userId,
-    source: "ONLINE" as const,
     status: { in: statuses },
     ...(search
       ? { orderNumber: { contains: search, mode: "insensitive" as const } }

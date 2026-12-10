@@ -44,6 +44,7 @@ type OrderDetail = {
   id: number;
   orderNumber: string;
   status: OrderStatus;
+  source: "ONLINE" | "OFFLINE";
   createdAt: string;
   placedAt: string;
   deliveredAt: string | null;
@@ -306,6 +307,11 @@ export default function CustomerOrderDetail({ orderId }: { orderId: number }) {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#A99BA0]">Chi tiết đơn hàng</p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">#{order.orderNumber}</h1>
             <p className="mt-2 text-sm text-[#6F6066]">Đặt lúc {dateTime(order.placedAt)}</p>
+            {order.source === "OFFLINE" ? (
+              <span className="mt-2 inline-flex rounded-full bg-[#FCEEF3] px-2.5 py-1 text-xs font-extrabold text-[#A43E5F]">
+                Mua tại shop
+              </span>
+            ) : null}
           </div>
           <span className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-extrabold ${statusBadgeClass(order.status)}`}>
             {statusConfig.label}
@@ -341,15 +347,17 @@ export default function CustomerOrderDetail({ orderId }: { orderId: number }) {
             </div>
           </InfoCard>
 
-          <InfoCard title="Thông tin giao hàng" icon={<MapPin className="size-4" />}>
-            <dl className="grid gap-4 text-sm">
-              <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Người nhận</dt><dd className="mt-1 font-bold">{order.receiver.name || "—"}</dd></div>
-              <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Số điện thoại</dt><dd className="mt-1 flex items-center gap-2 font-bold"><Phone className="size-3.5 text-[#D96C8A]" />{order.receiver.phone || "—"}</dd></div>
-              <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Địa chỉ</dt><dd className="mt-1 leading-6 text-[#6F6066]">{order.receiver.address || "—"}</dd></div>
-              {order.shipping.carrier || order.shipping.trackingNumber ? <div className="border-t border-[#EAE1E4] pt-4"><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Đơn vị giao hàng</dt><dd className="mt-1 font-bold">{[order.shipping.carrier, order.shipping.trackingNumber].filter(Boolean).join(" · ")}</dd></div> : null}
-              {order.shipping.estimatedMinutes ? <div className="flex items-center gap-2 text-[#6F6066]"><Clock3 className="size-4 text-[#D96C8A]" />Dự kiến giao trong khoảng {order.shipping.estimatedMinutes} phút</div> : null}
-            </dl>
-          </InfoCard>
+          {order.source === "ONLINE" ? (
+            <InfoCard title="Thông tin giao hàng" icon={<MapPin className="size-4" />}>
+              <dl className="grid gap-4 text-sm">
+                <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Người nhận</dt><dd className="mt-1 font-bold">{order.receiver.name || "—"}</dd></div>
+                <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Số điện thoại</dt><dd className="mt-1 flex items-center gap-2 font-bold"><Phone className="size-3.5 text-[#D96C8A]" />{order.receiver.phone || "—"}</dd></div>
+                <div><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Địa chỉ</dt><dd className="mt-1 leading-6 text-[#6F6066]">{order.receiver.address || "—"}</dd></div>
+                {order.shipping.carrier || order.shipping.trackingNumber ? <div className="border-t border-[#EAE1E4] pt-4"><dt className="text-xs font-bold uppercase tracking-wide text-[#A99BA0]">Đơn vị giao hàng</dt><dd className="mt-1 font-bold">{[order.shipping.carrier, order.shipping.trackingNumber].filter(Boolean).join(" · ")}</dd></div> : null}
+                {order.shipping.estimatedMinutes ? <div className="flex items-center gap-2 text-[#6F6066]"><Clock3 className="size-4 text-[#D96C8A]" />Dự kiến giao trong khoảng {order.shipping.estimatedMinutes} phút</div> : null}
+              </dl>
+            </InfoCard>
+          ) : null}
 
           {order.history.length ? <InfoCard title="Lịch sử đơn hàng" icon={<Clock3 className="size-4" />}><div className="grid gap-4">{order.history.slice().reverse().map((entry) => <div key={entry.id} className="flex gap-3"><span className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FCEEF3] text-[#A43E5F]"><CheckCircle2 className="size-4" /></span><div className="min-w-0"><p className="text-sm font-extrabold">{ORDER_STATUS_CONFIG[entry.status].label}</p><p className="mt-1 text-xs text-[#8B7A80]">{dateTime(entry.createdAt)}</p>{entry.publicNote ? <p className="mt-1 text-sm text-[#6F6066]">{entry.publicNote}</p> : null}</div></div>)}</div></InfoCard> : null}
         </div>
@@ -363,17 +371,19 @@ export default function CustomerOrderDetail({ orderId }: { orderId: number }) {
               {order.payments.find((payment) => payment.transactionId)?.transactionId ? <div className="flex items-start justify-between gap-4"><dt className="text-[#6F6066]">Mã giao dịch</dt><dd className="max-w-[190px] break-all text-right font-semibold">{order.payments.find((payment) => payment.transactionId)?.transactionId}</dd></div> : null}
             </dl>
           </InfoCard>
-          <OnlinePaymentPanel
-            orderNumber={order.orderNumber}
-            paymentMethod={order.paymentMethod || undefined}
-            totalAmount={order.totalAmount}
-            compact
-          />
+          {order.source === "ONLINE" ? (
+            <OnlinePaymentPanel
+              orderNumber={order.orderNumber}
+              paymentMethod={order.paymentMethod || undefined}
+              totalAmount={order.totalAmount}
+              compact
+            />
+          ) : null}
           <InfoCard title="Tóm tắt đơn hàng" icon={<PackageCheck className="size-4" />}>
             <dl className="grid gap-3 text-sm">
               <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-[#6F6066]">Tạm tính</dt><dd className="font-semibold">{money(order.subtotal)}</dd></div>
               {order.discountAmount > 0 ? <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[#A43E5F]"><dt>Giảm giá{order.discount.couponCode ? ` (${order.discount.couponCode})` : ""}</dt><dd className="font-bold">-{money(order.discountAmount)}</dd></div> : null}
-              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-[#6F6066]">Phí vận chuyển</dt><dd className="font-semibold">{order.shippingFee ? money(order.shippingFee) : "Miễn phí"}</dd></div>
+              {order.source === "ONLINE" ? <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-[#6F6066]">Phí vận chuyển</dt><dd className="font-semibold">{order.shippingFee ? money(order.shippingFee) : "Miễn phí"}</dd></div> : null}
               {order.taxAmount > 0 ? <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-[#6F6066]">Thuế</dt><dd className="font-semibold">{money(order.taxAmount)}</dd></div> : null}
               <div className="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[#EAE1E4] pt-4"><dt className="font-extrabold">Tổng cộng</dt><dd className="text-lg font-extrabold text-[#A43E5F]">{money(order.totalAmount)}</dd></div>
             </dl>
