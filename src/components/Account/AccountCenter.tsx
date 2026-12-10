@@ -1307,7 +1307,14 @@ function OrderCard({
     <article className="rounded-2xl border border-[#EAE1E4] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-extrabold">Đơn #{order.orderNumber}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-extrabold">Đơn #{order.orderNumber}</p>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${order.source === "OFFLINE" ? "bg-[#FCEEF3] text-[#A43E5F]" : "bg-[#F2F6FF] text-[#526FA6]"}`}
+            >
+              {order.source === "OFFLINE" ? "Tại shop" : "Online"}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-[#6F6066]">{date(order.createdAt)}</p>
         </div>
         <span className="rounded-full bg-[#FCEEF3] px-2.5 py-1 text-xs font-bold text-[#A43E5F]">

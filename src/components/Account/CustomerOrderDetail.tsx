@@ -307,11 +307,11 @@ export default function CustomerOrderDetail({ orderId }: { orderId: number }) {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#A99BA0]">Chi tiết đơn hàng</p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">#{order.orderNumber}</h1>
             <p className="mt-2 text-sm text-[#6F6066]">Đặt lúc {dateTime(order.placedAt)}</p>
-            {order.source === "OFFLINE" ? (
-              <span className="mt-2 inline-flex rounded-full bg-[#FCEEF3] px-2.5 py-1 text-xs font-extrabold text-[#A43E5F]">
-                Mua tại shop
-              </span>
-            ) : null}
+            <span
+              className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-extrabold ${order.source === "OFFLINE" ? "bg-[#FCEEF3] text-[#A43E5F]" : "bg-[#F2F6FF] text-[#526FA6]"}`}
+            >
+              {order.source === "OFFLINE" ? "Tại shop" : "Online"}
+            </span>
           </div>
           <span className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-extrabold ${statusBadgeClass(order.status)}`}>
             {statusConfig.label}
