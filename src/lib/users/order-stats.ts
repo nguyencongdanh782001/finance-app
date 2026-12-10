@@ -1,5 +1,5 @@
 import {
-  OrderSource,
+  PaymentStatus,
   OrderStatus,
   Prisma,
 } from "@/app/generated/prisma/client";
@@ -24,16 +24,23 @@ export async function getUserOrderStats(
   const aggregate = await client.order.aggregate({
     where: {
       userId,
-      source: OrderSource.ONLINE,
       status: { in: [...COMPLETED_CUSTOMER_ORDER_STATUSES] },
+      paymentStatus: {
+        in: [PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED],
+      },
+      paidAmount: { gt: 0 },
     },
     _count: { _all: true },
-    _sum: { totalAmount: true },
+    _sum: { paidAmount: true, shippingFee: true },
   });
 
   return {
     totalOrders: aggregate._count._all,
-    totalSpent: Number(aggregate._sum.totalAmount ?? 0),
+    totalSpent: Math.max(
+      0,
+      Number(aggregate._sum.paidAmount ?? 0) -
+        Number(aggregate._sum.shippingFee ?? 0),
+    ),
   };
 }
 
@@ -47,11 +54,14 @@ export async function getUsersOrderStats(
     by: ["userId"],
     where: {
       userId: { in: userIds },
-      source: OrderSource.ONLINE,
       status: { in: [...COMPLETED_CUSTOMER_ORDER_STATUSES] },
+      paymentStatus: {
+        in: [PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED],
+      },
+      paidAmount: { gt: 0 },
     },
     _count: { _all: true },
-    _sum: { totalAmount: true },
+    _sum: { paidAmount: true, shippingFee: true },
   });
 
   return new Map(
@@ -63,7 +73,11 @@ export async function getUsersOrderStats(
               group.userId,
               {
                 totalOrders: group._count._all,
-                totalSpent: Number(group._sum.totalAmount ?? 0),
+                totalSpent: Math.max(
+                  0,
+                  Number(group._sum.paidAmount ?? 0) -
+                    Number(group._sum.shippingFee ?? 0),
+                ),
               },
             ] as const,
           ],

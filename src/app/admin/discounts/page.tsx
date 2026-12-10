@@ -280,6 +280,8 @@ export default function DiscountsPage() {
     toast({
       title: "Đã tạo mã giảm giá",
       description: `Mã ${data.code || form.code} đã sẵn sàng để sử dụng.`,
+      className: "bg-green-16 text-white text-sm font-medium w-fit",
+      duration: 3000,
     });
     await load();
   };
@@ -435,10 +437,8 @@ export default function DiscountsPage() {
                   form.type === "PERCENTAGE" ? "Mức giảm (%)" : "Mức giảm (đ)"
                 }
               >
-                <Input
+                <NumericInput
                   standalone
-                  min="1"
-                  type="number"
                   value={form.value}
                   onBlur={() => validation.setFieldTouched("value", true)}
                   onManualChange={(value) => updateForm("value", value)}
@@ -446,6 +446,7 @@ export default function DiscountsPage() {
                     form.type === "PERCENTAGE" ? "Ví dụ: 10" : "Ví dụ: 50000"
                   }
                   aria-label="Giá trị giảm"
+                  inputMode="numeric"
                   className={fieldClassName("value")}
                 />
               </Field>
@@ -480,7 +481,7 @@ export default function DiscountsPage() {
                       if (form.endsAt && form.endsAt < value)
                         updateForm("endsAt", "");
                     }}
-                    placeholder="Chọn ngày bắt đầu"
+                    placeholder="Chọn ngày"
                     className={fieldClassName("startsAt")}
                   />
                 </Field>
@@ -490,7 +491,7 @@ export default function DiscountsPage() {
                     allowFuture
                     minDate={form.startsAt}
                     onChange={(value) => updateForm("endsAt", value)}
-                    placeholder="Chọn ngày kết thúc"
+                    placeholder="Chọn ngày"
                     className={fieldClassName("endsAt")}
                   />
                 </Field>
@@ -623,16 +624,16 @@ export default function DiscountsPage() {
                 )}
               </p>
             </div>
-            <div className="hidden overflow-x-auto rounded-xl border border-(--admin-border) md:block">
-              <table className="w-full min-w-205 text-left text-sm">
+            <div className="hidden overflow-x-auto rounded-xl border border-(--admin-border) lg:block">
+              <table className="w-full min-w-[900px] table-fixed text-left text-sm">
                 <thead>
                   <tr className="bg-(--admin-background-subtle) text-(--admin-text-muted)">
-                    <th className="p-3 font-semibold">Chương trình</th>
-                    <th className="p-3 font-semibold">Mã</th>
-                    <th className="p-3 font-semibold">Giảm</th>
-                    <th className="p-3 font-semibold">Đã dùng</th>
-                    <th className="p-3 font-semibold">Trạng thái</th>
-                    <th className="p-3 font-semibold">Hành động</th>
+                    <th className="w-[24%] p-3 font-semibold">Chương trình</th>
+                    <th className="w-[14%] p-3 font-semibold">Mã</th>
+                    <th className="w-[24%] p-3 font-semibold">Giảm</th>
+                    <th className="w-[12%] p-3 font-semibold">Đã dùng</th>
+                    <th className="w-[13%] p-3 font-semibold">Trạng thái</th>
+                    <th className="w-[19%] p-3 font-semibold">Hành động</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -686,7 +687,7 @@ export default function DiscountsPage() {
                           <td className="p-3 font-semibold text-(--admin-primary)">
                             {coupon.code}
                           </td>
-                          <td className="p-3">
+                          <td className="p-3 align-top">
                             {discountLabel(coupon)}
                             {coupon.membershipDiscounts?.length ? (
                               <span className="mt-1 block text-xs text-(--admin-text-muted)">
@@ -702,19 +703,19 @@ export default function DiscountsPage() {
                             {coupon.usedCount}
                             {coupon.usageLimit ? ` / ${coupon.usageLimit}` : ""}
                           </td>
-                          <td className="p-3">
-                            <span className="rounded-full bg-(--admin-primary-soft) px-2 py-1 text-xs font-semibold text-(--admin-primary)">
+                          <td className="p-3 align-top">
+                            <span className="inline-flex whitespace-nowrap rounded-full bg-(--admin-primary-soft) px-2 py-1 text-xs font-semibold text-(--admin-primary)">
                               {couponStatusLabels[coupon.status] ||
                                 coupon.status}
                             </span>
                           </td>
-                          <td className="p-3">{renderActions(coupon)}</td>
+                          <td className="p-3 align-top">{renderActions(coupon)}</td>
                         </tr>
                       ))}
                 </tbody>
               </table>
             </div>
-            <div className="grid gap-3 md:hidden">
+            <div className="grid gap-3 lg:hidden">
               {loading ? (
                 Array.from({ length: 3 }, (_, index) => (
                   <div

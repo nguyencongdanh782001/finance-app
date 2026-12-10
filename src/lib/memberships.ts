@@ -52,10 +52,14 @@ const getEligibleSpending = async (
       paidAmount: { gt: 0 },
       placedAt: { gte: start, lt: end },
     },
-    _sum: { paidAmount: true },
+    _sum: { paidAmount: true, shippingFee: true },
   });
 
-  return result._sum.paidAmount ?? new Prisma.Decimal(0);
+  const spending = new Prisma.Decimal(result._sum.paidAmount ?? 0).sub(
+    result._sum.shippingFee ?? 0,
+  );
+
+  return spending.greaterThan(0) ? spending : new Prisma.Decimal(0);
 };
 
 const tierSnapshot = (
