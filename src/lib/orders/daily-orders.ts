@@ -21,6 +21,7 @@ import {
   canManuallyMarkOrderPaid,
   isValidOnlineStatusTransition,
 } from "@/lib/orders/order-status";
+import { normalizeVietnamesePhone } from "@/lib/auth/validation";
 
 export type DailyOrderSourceFilter = "ALL" | OrderSource;
 export type DailyOrderStatusFilter = "ALL" | OrderStatus;
@@ -42,6 +43,7 @@ export type OfflineOrderPayload = {
   items?: OfflineOrderItemPayload[];
   couponCode?: string;
   manualDiscountAmount?: number;
+  customerPhone?: string;
   userId?: number | null;
 };
 
@@ -110,6 +112,39 @@ const toMoney = (value: unknown) => {
   }
 
   return Math.round(amount);
+};
+
+const resolveOfflineOrderUserId = async (
+  client: Prisma.TransactionClient,
+  payload: OfflineOrderPayload,
+) => {
+  const phone = normalizeVietnamesePhone(payload.customerPhone?.trim() || "");
+  if (!phone) return payload.userId ?? null;
+
+  const customer = await client.user.findUnique({
+    where: { phone },
+    select: { id: true, role: true, status: true },
+  });
+
+  if (
+    !customer ||
+    customer.role !== "CUSTOMER" ||
+    customer.status !== "ACTIVE"
+  ) {
+    throw new Error(
+      "Không tìm thấy khách hàng đang hoạt động với số điện thoại này.",
+    );
+  }
+
+  if (
+    payload.userId !== undefined &&
+    payload.userId !== null &&
+    payload.userId !== customer.id
+  ) {
+    throw new Error("Thông tin khách hàng không khớp với số điện thoại.");
+  }
+
+  return customer.id;
 };
 
 const validateInteger = (value: number) => Number.isInteger(value);
@@ -698,9 +733,11 @@ export async function createOfflineOrder(
       }
     }
 
+    const userId = await resolveOfflineOrderUserId(tx, payload);
+
     const calculatedOrder = await buildOrderItems(tx, items);
     const discount = payload.couponCode
-      ? await validateDiscount(payload.couponCode, items, tx, payload.userId)
+      ? await validateDiscount(payload.couponCode, items, tx, userId)
       : null;
     if (discount) {
       const reserved = await tx.coupon.updateMany({
@@ -729,7 +766,7 @@ export async function createOfflineOrder(
       data: {
         orderNumber: generateOrderNumber(placedAt),
         idempotencyKey: idempotencyKey || null,
-        userId: payload.userId ?? null,
+        userId,
         createdById: adminId,
         updatedById: adminId,
         source: OrderSource.OFFLINE,
@@ -819,6 +856,8 @@ export async function updateOfflineOrder(
       throw new Error("Không tìm thấy đơn hàng.");
     }
 
+    const userId = await resolveOfflineOrderUserId(tx, payload);
+
     if (existingOrder.source !== OrderSource.OFFLINE) {
       throw new Error("Không thể sửa nhanh đơn online từ màn hình này.");
     }
@@ -846,7 +885,7 @@ export async function updateOfflineOrder(
           payload.couponCode,
           items,
           tx,
-          payload.userId ?? existingOrder.userId,
+          userId ?? existingOrder.userId,
         )
       : null;
     if (discount) {
@@ -884,6 +923,7 @@ export async function updateOfflineOrder(
     const order = await tx.order.update({
       where: { id: orderId },
       data: {
+        userId,
         updatedById: adminId,
         paymentMethod,
         paymentStatus,

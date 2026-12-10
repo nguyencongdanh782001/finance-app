@@ -1693,6 +1693,7 @@ export function OfflineOrderEditor({
         {
           paymentMethod: form.paymentMethod,
           paymentStatus: form.paymentStatus,
+          customerPhone: form.customerPhone.trim(),
           userId: form.userId,
           idempotencyKey: mode === "create" ? idempotencyKey : undefined,
           couponCode: form.couponCode || undefined,

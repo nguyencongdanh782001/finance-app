@@ -338,6 +338,7 @@ export interface OfflineOrderPayload {
   idempotencyKey?: string;
   couponCode?: string;
   manualDiscountAmount?: number;
+  customerPhone?: string;
   userId?: number | null;
   items: {
     productId: number;

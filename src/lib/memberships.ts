@@ -45,7 +45,7 @@ const getEligibleSpending = async (
   const result = await client.order.aggregate({
     where: {
       userId,
-      status: OrderStatus.COMPLETED,
+      status: { in: [OrderStatus.DELIVERED, OrderStatus.COMPLETED] },
       paymentStatus: {
         in: [PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED],
       },
