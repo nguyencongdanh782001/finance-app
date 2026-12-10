@@ -4,6 +4,7 @@ import { ensureCurrentMembership } from "@/lib/memberships";
 import { hashValue } from "@/lib/auth/crypto";
 import { isValidVietnamesePhone, normalizeVietnamesePhone } from "@/lib/auth/validation";
 import prisma from "@/lib/db";
+import { getUserOrderStats } from "@/lib/users/order-stats";
 import { NextResponse } from "next/server";
 
 const responseError = (message: string, status = 400, fieldErrors?: Record<string, string>) =>
@@ -58,7 +59,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     if (user.role === "CUSTOMER" && user.status === "ACTIVE") await ensureCurrentMembership(id);
     const refreshedUser = await getUser(id);
-    return NextResponse.json(serializeUser(refreshedUser || user));
+    const stats = await getUserOrderStats(id);
+    return NextResponse.json({ ...serializeUser(refreshedUser || user), ...stats });
   } catch (error) {
     return responseError(error instanceof Error ? error.message : "Không thể tải thông tin người dùng.");
   }

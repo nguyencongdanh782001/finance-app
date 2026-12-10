@@ -9,6 +9,7 @@ import {
   isValidVietnamesePhone,
   normalizeVietnamesePhone,
 } from "@/lib/auth/validation";
+import { getUsersOrderStats } from "@/lib/users/order-stats";
 import { NextResponse } from "next/server";
 
 const errorResponse = (error: unknown) =>
@@ -88,11 +89,15 @@ export async function GET(request: Request) {
         }),
     );
     const membershipByUserId = new Map(currentMemberships);
+    const orderStatsByUserId = await getUsersOrderStats(users.map((user) => user.id));
 
     return NextResponse.json(
       users.map((user) => ({
         ...user,
-        totalSpent: Number(user.totalSpent),
+        ...(orderStatsByUserId.get(user.id) || {
+          totalOrders: 0,
+          totalSpent: 0,
+        }),
         membership: membershipByUserId.has(user.id)
           ? membershipByUserId.get(user.id)
           : user.membership
