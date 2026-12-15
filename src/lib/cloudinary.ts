@@ -1,13 +1,20 @@
 import { v2 as cloudinary } from "cloudinary";
 
-const normalizeEnv = (value?: string) =>
-  value
-    ?.trim()
+const stripTrailingCommas = (value: string) => {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === ",") end -= 1;
+  return value.slice(0, end);
+};
+
+const normalizeEnv = (value?: string) => {
+  if (value === undefined) return undefined;
+  const trimmed = value
+    .trim()
     .replace(/^['"]/, "")
     .replace(/['"]$/, "")
-    .replace(/^,+/, "")
-    .replace(/,+$/, "")
-    .trim();
+    .replace(/^,+/, "");
+  return stripTrailingCommas(trimmed).trim();
+};
 
 cloudinary.config({
   cloud_name: normalizeEnv(process.env.CLOUDINARY_CLOUD_NAME),

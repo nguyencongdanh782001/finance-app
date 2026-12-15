@@ -184,7 +184,7 @@ export default function AdminPaymentSettings() {
               {enabled ? "Đang bật" : "Đang tắt"}
             </span>
           </div>
-          <label htmlFor="payment-online-enabled" className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-(--admin-border) bg-(--admin-background) p-4 transition hover:border-(--admin-primary)/40">
+          <label htmlFor="payment-online-enabled" aria-label="Cho phép chuyển khoản" className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-(--admin-border) bg-(--admin-background) p-4 transition hover:border-(--admin-primary)/40">
             <span className="flex min-w-0 items-start gap-3">
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-(--admin-primary)">
                 <CheckCircle2 className="size-4" />
