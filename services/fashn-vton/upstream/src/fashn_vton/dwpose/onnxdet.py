@@ -31,7 +31,7 @@ def nms(boxes, scores, nms_thr):
         inter = w * h
         ovr = inter / (areas[i] + areas[order[1:]] - inter)
 
-        inds = np.where(ovr <= nms_thr)[0]
+        inds = np.nonzero(ovr <= nms_thr)[0]
         order = order[inds + 1]
 
     return keep

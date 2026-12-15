@@ -109,7 +109,10 @@ export default function HomeContainer() {
       }
       setIsLoading(false);
     };
-    fetchData();
+    fetchData().catch((error: unknown) => {
+      console.error("Không thể tải dữ liệu tổng quan", error);
+      setIsLoading(false);
+    });
     window.scrollTo({ top: 0, left: 0 });
   }, [pathname, searchParams.toString()]);
 

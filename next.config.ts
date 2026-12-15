@@ -26,6 +26,6 @@ export default withPWA({
   dynamicStartUrl: false,
   runtimeCaching,
   customWorkerDir: "worker",
-  buildExcludes: [/.*\.js$/],
+  buildExcludes: [/\.js$/],
   disable: process.env.NODE_ENV === "development",
 })(nextConfig);

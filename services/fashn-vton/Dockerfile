@@ -12,13 +12,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY upstream /opt/fashn-vton
 COPY requirements.txt ./requirements.txt
-RUN python3.11 -m pip install --upgrade pip \
-    && python3.11 -m pip install -r requirements.txt \
-    && python3.11 -m pip install -e /opt/fashn-vton
+RUN python3.11 -m pip install --only-binary :all: --upgrade pip==26.1.1 \
+    && python3.11 -m pip install --only-binary :all: -r requirements.txt \
+    && python3.11 -m pip install --only-binary :all: /opt/fashn-vton
 
 COPY app.py ./app.py
 RUN mkdir -p /models/fashn-vton \
-    && python3.11 /opt/fashn-vton/scripts/download_weights.py --weights-dir /models/fashn-vton
+    && python3.11 /opt/fashn-vton/scripts/download_weights.py --weights-dir /models/fashn-vton \
+    && useradd --system --create-home --uid 10001 appuser \
+    && chown -R appuser:appuser /models/fashn-vton /app
 
+USER appuser
 EXPOSE 8000
 CMD ["python3.11", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

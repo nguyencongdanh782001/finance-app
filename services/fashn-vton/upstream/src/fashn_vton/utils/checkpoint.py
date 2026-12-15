@@ -25,7 +25,7 @@ def load_checkpoint(checkpoint_path: str, device: str = "cpu") -> dict:
     # Check if it's a local file
     if os.path.isfile(checkpoint_path):
         if checkpoint_path.endswith(".pt") or checkpoint_path.endswith(".pth"):
-            return torch.load(checkpoint_path, map_location=device, weights_only=False)
+            return torch.load(checkpoint_path, map_location=device, weights_only=True)
         elif checkpoint_path.endswith(".safetensors"):
             return load_file(checkpoint_path, device=device)
         else:

@@ -21,6 +21,7 @@ jobs:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == 'develop'
     environment:
       name: development
@@ -43,10 +44,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global --ignore-scripts vercel@69.2.0
 
       - name: Validate Vercel credentials
         run: |
@@ -74,6 +75,7 @@ jobs:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == 'main'
     environment:
       name: production
@@ -96,10 +98,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global --ignore-scripts vercel@69.2.0
 
       - name: Validate Vercel credentials
         run: |

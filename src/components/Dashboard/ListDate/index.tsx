@@ -34,7 +34,10 @@ const ListDate = () => {
       }
       setIsLoading(false);
     };
-    fetchData();
+    fetchData().catch((error: unknown) => {
+      console.error("Không thể tải dữ liệu theo tháng", error);
+      setIsLoading(false);
+    });
   }, [year, month]);
 
   return (

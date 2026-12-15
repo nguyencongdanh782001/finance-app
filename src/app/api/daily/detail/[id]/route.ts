@@ -14,7 +14,7 @@ export async function GET(
   const { id } = await context.params;
   const dailyId = Number(id);
 
-  if (!dailyId || isNaN(dailyId)) {
+  if (!dailyId || Number.isNaN(dailyId)) {
     return NextResponse.json({ message: "Invalid daily id" }, { status: 400 });
   }
 
@@ -96,7 +96,7 @@ export async function PUT(
   const { id } = await context.params;
   const dailyId = Number(id);
 
-  if (!dailyId || isNaN(dailyId)) {
+  if (!dailyId || Number.isNaN(dailyId)) {
     return NextResponse.json({ message: "Invalid daily id" }, { status: 400 });
   }
 

@@ -243,7 +243,7 @@ export default function ProductDetailClient() {
     fetch(`/api/products/${params.id}`, {
       signal: controller.signal,
     })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: ProductApiItem) => {
         writeCache(productCache, params.id, data, MAX_PRODUCT_CACHE_ENTRIES);
         setProduct(data);
@@ -272,7 +272,7 @@ export default function ProductDetailClient() {
     fetch(`/api/products/${product.id}/related?limit=8`, {
       signal: controller.signal,
     })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { data?: ProductApiItem[] }) => {
         const items = data.data || [];
         writeCache(

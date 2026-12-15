@@ -95,7 +95,7 @@ export default function MonthlyRevenueChart({ data, isLoading }: Props) {
 
   const longestLabel = ticks
     .map((v) => formatCompactNumber(v))
-    .reduce((a, b) => (a.length > b.length ? a : b));
+    .reduce((a, b) => (a.length > b.length ? a : b), "");
 
   const estimatedWidth = Math.max(
     longestLabel.length * 10.5,

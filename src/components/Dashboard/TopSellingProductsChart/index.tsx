@@ -55,7 +55,10 @@ export default function TopSellingProductsChart() {
       setIsLoading(false);
     };
 
-    fetchData();
+    fetchData().catch((error: unknown) => {
+      console.error("Không thể tải sản phẩm bán chạy", error);
+      setIsLoading(false);
+    });
   }, [year, month, pathname, searchParams.toString()]);
 
   const chartData = useMemo(() => {
@@ -237,9 +240,19 @@ export default function TopSellingProductsChart() {
                   </div>
                 ) : (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
+                    aria-label={`Xem chi tiết sản phẩm ${item.productTitle}`}
                     className="rounded-lg bg-white p-1.5 sm:p-2"
                     style={{ boxShadow: "rgba(0, 0, 0, 0.24) 0px 3px 8px" }}
                     onClick={() => setIsExpanded((prev) => !prev)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setIsExpanded((prev) => !prev);
+                      }
+                    }}
                   >
                     <div
                       key={item.productTitle}

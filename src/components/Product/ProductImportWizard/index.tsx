@@ -256,7 +256,7 @@ export default function ProductImportWizard() {
         filter: "ALL",
         search: "",
       });
-      setStep(loaded.job.status === "FAILED" ? 3 : 3);
+      setStep(3);
       setPage(1);
       setFilter("ALL");
       setSearch("");
@@ -538,6 +538,15 @@ export default function ProductImportWizard() {
             Tải file .xlsx lên
           </h2>
           <div
+            role="button"
+            tabIndex={0}
+            aria-label="Chọn hoặc kéo thả file Excel"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             className={cn(
               "mt-4 flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors",
               dragging
@@ -577,8 +586,9 @@ export default function ProductImportWizard() {
             />
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
+            <label htmlFor="import-create-missing-categories" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
               <input
+                id="import-create-missing-categories"
                 type="checkbox"
                 checked={createMissingCategories}
                 onChange={(event) =>
@@ -595,8 +605,9 @@ export default function ProductImportWizard() {
                 </span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
+            <label htmlFor="import-force-private" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
               <input
+                id="import-force-private"
                 type="checkbox"
                 checked={forcePrivate}
                 onChange={(event) => setForcePrivate(event.target.checked)}

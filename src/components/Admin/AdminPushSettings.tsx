@@ -29,7 +29,8 @@ const bytesToBase64Url = (value: ArrayBuffer | null) => {
   if (!value) throw new Error("Push subscription key không hợp lệ.");
   const bytes = new Uint8Array(value);
   const base64 = btoa(String.fromCharCode(...bytes));
-  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const trimmed = base64.replace(/=+$/, "");
+  return trimmed.replace(/\+/g, "-").replace(/\//g, "_");
 };
 
 const isIos = () =>

@@ -40,7 +40,7 @@ export default function StorefrontHeader() {
   useEffect(() => {
     getStorefrontContent("homepage", () =>
       fetch("/api/homepage").then((response) =>
-        response.ok ? response.json() : Promise.reject(),
+        response.ok ? response.json() : Promise.reject(new Error(`HTTP `)),
       ),
     )
       .then(
@@ -69,7 +69,7 @@ export default function StorefrontHeader() {
       return;
     }
     fetch("/api/me/favorites?limit=1")
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { total?: number }) =>
         setFavoriteCount(Number(data.total || 0)),
       )

@@ -8,7 +8,7 @@ export async function GET(
   const { id: rawId } = await params;
   const id = Number(rawId);
 
-  if (!id || isNaN(id)) {
+  if (!id || Number.isNaN(id)) {
     return NextResponse.json(
       { message: "Invalid category id" },
       { status: 400 },
@@ -46,7 +46,7 @@ export async function PUT(
   const { id: rawId } = await params;
   const id = Number(rawId);
 
-  if (!id || isNaN(id)) {
+  if (!id || Number.isNaN(id)) {
     return NextResponse.json(
       { message: "Invalid category id" },
       { status: 400 },
@@ -143,7 +143,7 @@ export async function DELETE(
   const { id: rawId } = await params;
   const id = Number(rawId);
 
-  if (!id || isNaN(id)) {
+  if (!id || Number.isNaN(id)) {
     return NextResponse.json(
       { message: "Invalid category id" },
       { status: 400 },

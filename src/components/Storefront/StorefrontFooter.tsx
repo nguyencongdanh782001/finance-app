@@ -45,7 +45,7 @@ export default function StorefrontFooter() {
   >([]);
   useEffect(() => {
     fetch(`/api/policies?footer=true&t=${Date.now()}`, { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { items?: Array<{ title: string; slug: string }> }) =>
         setPolicies(data.items || []),
       )

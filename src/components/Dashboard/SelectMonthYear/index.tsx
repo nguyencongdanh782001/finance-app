@@ -49,7 +49,7 @@ const SelectMontYear = (props: SelectMontYearProps) => {
           Xem chi tiết <ArrowRightIcon className="size-4" />
         </Button>
       </div>
-      {open && year && month && (
+      {open && Boolean(year) && Boolean(month) && (
         <ModalSelectMonthYear
           open={open}
           onClose={() => setOpen(false)}

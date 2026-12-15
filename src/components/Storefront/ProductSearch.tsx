@@ -139,6 +139,7 @@ export default function ProductSearch() {
   const [activeIndex, setActiveIndex] = useState(-1);
   const desktopRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const normalized = normalize(query);
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -155,6 +156,9 @@ export default function ProductSearch() {
     setOpen(false);
     setMobileOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (mobileOpen) mobileInputRef.current?.focus();
+  }, [mobileOpen]);
   useEffect(() => {
     setActiveIndex(-1);
     if (normalized.length < 2) {
@@ -175,7 +179,7 @@ export default function ProductSearch() {
         `/api/products/search-suggestions?q=${encodeURIComponent(normalized)}&limit=6`,
         { signal: controller.signal },
       )
-        .then((response) => (response.ok ? response.json() : Promise.reject()))
+        .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
         .then((data: SuggestionResponse) => {
           if (normalize(query) !== data.query) return;
           setItems(data.items);
@@ -234,7 +238,7 @@ export default function ProductSearch() {
     >
       <Search className="size-4 shrink-0 text-[#9C8E93]" />
       <input
-        autoFocus={mobile}
+        ref={mobile ? mobileInputRef : undefined}
         value={query}
         onFocus={() => normalized.length >= 2 && setOpen(true)}
         onChange={(event) => setQuery(event.target.value)}

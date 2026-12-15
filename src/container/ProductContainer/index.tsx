@@ -60,7 +60,12 @@ const PRICE_FILTER_DEBOUNCE_MS = 300;
 
 const formatPriceFilterValue = (value: string) => {
   const digits = value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  let formatted = "";
+  for (let index = 0; index < digits.length; index += 1) {
+    if (index > 0 && (digits.length - index) % 3 === 0) formatted += ".";
+    formatted += digits[index];
+  }
+  return formatted;
 };
 
 const parsePriceFilterValue = (value: string) => {
@@ -253,7 +258,9 @@ export default function ProductContainer() {
       ]);
     };
 
-    init();
+    init().catch((error: unknown) => {
+      console.error("Không thể tải dữ liệu sản phẩm", error);
+    });
   }, []);
 
   useEffect(() => {
@@ -363,7 +370,11 @@ export default function ProductContainer() {
         const [entry] = entries;
 
         if (entry.isIntersecting) {
-          fetchProducts(page + 1, { append: true });
+          fetchProducts(page + 1, { append: true }).catch(
+            (error: unknown) => {
+              console.error("Không thể tải thêm sản phẩm", error);
+            },
+          );
         }
       },
       {

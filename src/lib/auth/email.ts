@@ -1,6 +1,7 @@
 import net from "node:net";
 import tls from "node:tls";
 import { OTP_EXPIRES_IN_MINUTES } from "./constants";
+import { isValidEmailAddress } from "@/lib/email-validation";
 
 type SendEmailOtpResult = {
   sent: boolean;
@@ -312,6 +313,4 @@ export async function sendGmailEmail({
 
 export const normalizeEmail = (value: string) => value.trim().toLowerCase();
 
-export const isValidEmail = (value: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-};
+export const isValidEmail = (value: string) => isValidEmailAddress(value);

@@ -39,11 +39,11 @@ export async function PUT(request: Request) {
   const latitude =
     body.latitude === "" || body.latitude == null
       ? null
-      : number(body.latitude, NaN);
+      : number(body.latitude, Number.NaN);
   const longitude =
     body.longitude === "" || body.longitude == null
       ? null
-      : number(body.longitude, NaN);
+      : number(body.longitude, Number.NaN);
   if (latitude !== null && (latitude < -90 || latitude > 90))
     return NextResponse.json(
       { message: "Vĩ độ không hợp lệ." },

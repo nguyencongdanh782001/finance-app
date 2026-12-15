@@ -200,13 +200,13 @@ export default function StorefrontHomeClient() {
     const request = !isAuthenticated
       ? (publicHomepageRequest ??= fetch("/api/homepage")
           .then((response) =>
-            response.ok ? response.json() : Promise.reject(),
+            response.ok ? response.json() : Promise.reject(new Error(`HTTP `)),
           )
           .finally(() => {
             publicHomepageRequest = null;
           }))
       : fetch("/api/homepage", { cache: "no-store" }).then((response) =>
-          response.ok ? response.json() : Promise.reject(),
+          response.ok ? response.json() : Promise.reject(new Error(`HTTP `)),
         );
 
     request
@@ -231,7 +231,7 @@ export default function StorefrontHomeClient() {
 
     let cancelled = false;
     fetch("/api/recommendations", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((value: { products?: ProductApiItem[] }) => {
         if (!cancelled) setRecommendations(value.products || []);
       })

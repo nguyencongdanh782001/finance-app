@@ -90,7 +90,7 @@ export function BannerList() {
       ...(placement ? { placement } : {}),
     });
     fetch(`/api/admin/content/banners?${query}`)
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { banners: Banner[] }) => setBanners(data.banners))
       .catch(() => setMessage("Không thể tải danh sách banner."))
       .finally(() => setLoading(false));
@@ -476,7 +476,7 @@ export function BannerForm({ id }: { id?: string }) {
   useEffect(() => {
     if (!id) return;
     fetch(`/api/admin/content/banners/${id}`)
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { banner: Banner }) => setValue(data.banner))
       .catch(() => setError("Không thể tải banner."))
       .finally(() => setLoading(false));
@@ -543,6 +543,7 @@ export function BannerForm({ id }: { id?: string }) {
           </h1>
         </div>
         <button
+          type="submit"
           disabled={saving}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:opacity-60"
         >

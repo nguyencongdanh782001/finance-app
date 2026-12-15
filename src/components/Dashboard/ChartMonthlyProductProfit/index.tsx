@@ -147,7 +147,10 @@ export default function ChartMonthlyProductProfit() {
       setIsLoading(false);
     };
 
-    fetchData();
+    fetchData().catch((error: unknown) => {
+      console.error("Không thể tải lợi nhuận theo sản phẩm", error);
+      setIsLoading(false);
+    });
   }, [year, month, pathname, searchParams.toString()]);
 
   const chartData = data?.data ?? [];
@@ -159,7 +162,7 @@ export default function ChartMonthlyProductProfit() {
 
   const longestLabel = ticks
     .map((v) => formatCompactNumber(v))
-    .reduce((a, b) => (a.length > b.length ? a : b));
+    .reduce((a, b) => (a.length > b.length ? a : b), "");
 
   const estimatedWidth = Math.max(
     longestLabel.length * 10.5,

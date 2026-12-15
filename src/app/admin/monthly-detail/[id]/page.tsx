@@ -49,11 +49,17 @@ const MonthDetail = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchData().catch((error: unknown) => {
+      console.error("Không thể tải chi tiết tháng", error);
+    });
   }, []);
 
   useEffect(() => {
-    if (reload) fetchData();
+    if (reload) {
+      fetchData().catch((error: unknown) => {
+        console.error("Không thể tải lại chi tiết tháng", error);
+      });
+    }
   }, [reload]);
 
   const revenue = monthlyDetailData?.totalRevenue ?? 0;

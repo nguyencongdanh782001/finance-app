@@ -24,7 +24,11 @@ const ChartYearlyExpense = ({ isLoading }: { isLoading: boolean }) => {
         setYearlyExpenseData(res.data);
       }
     };
-    if (!isLoading) fetchData();
+    if (!isLoading) {
+      fetchData().catch((error: unknown) => {
+        console.error("Không thể tải dữ liệu thống kê theo năm", error);
+      });
+    }
   }, [defaultYear, searchParams.toString(), pathname.toString(), isLoading]);
 
   return (

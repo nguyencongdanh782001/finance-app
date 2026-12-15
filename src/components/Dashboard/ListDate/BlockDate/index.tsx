@@ -112,9 +112,25 @@ export default function BlockDate({ year, month, days, isLoading }: Props) {
           return (
             <div
               key={i}
+              role={cell.data?.id ? "button" : undefined}
+              tabIndex={cell.data?.id ? 0 : undefined}
+              aria-label={
+                cell.data?.id
+                  ? `Xem chi tiết ngày ${cell.dayNumber}`
+                  : undefined
+              }
               onClick={() => {
                 // if (isFutureDay) return;
                 if (cell.data?.id) {
+                  router.push(`/admin/daily-detail/${cell.data.id}`);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (
+                  cell.data?.id &&
+                  (event.key === "Enter" || event.key === " ")
+                ) {
+                  event.preventDefault();
                   router.push(`/admin/daily-detail/${cell.data.id}`);
                 }
               }}

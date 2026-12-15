@@ -8,6 +8,7 @@ Saves intermediate masks and images to debug_outputs/ directory.
 import argparse
 import os
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -214,6 +215,26 @@ def create_garment_image_debug(
     return result
 
 
+class UnsafePathError(ValueError):
+    """Raised when a caller-supplied path escapes the repository root."""
+
+
+def resolve_within(base: Path, raw_path: str) -> Path:
+    """Resolve ``raw_path`` and prove the result stays inside ``base``.
+
+    CLI arguments (``--output-dir``, ``--person-image``, ``--garment-image``)
+    are untrusted input. The resolved candidate must remain inside the
+    repository root, otherwise we fail closed.
+    """
+    base_resolved = base.resolve()
+    target = base_resolved.joinpath(raw_path).resolve()
+    try:
+        target.relative_to(base_resolved)
+    except ValueError as exc:
+        raise UnsafePathError(f"path escapes {base_resolved}: {raw_path!r}") from exc
+    return target
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Debug mask creation pipeline - visualizes all intermediate masks",
@@ -253,14 +274,14 @@ Example:
 
     # Setup paths
     script_dir = os.path.dirname(__file__)
-    repo_dir = os.path.dirname(script_dir)
-    examples_data_dir = os.path.join(repo_dir, "examples", "data")
-    output_dir = args.output_dir if os.path.isabs(args.output_dir) else os.path.join(repo_dir, args.output_dir)
+    repo_dir = Path(script_dir).resolve().parent
+    examples_data_dir = repo_dir / "examples" / "data"
+    output_dir = str(resolve_within(repo_dir, args.output_dir))
 
     os.makedirs(output_dir, exist_ok=True)
 
-    person_path = args.person_image or os.path.join(examples_data_dir, "model.webp")
-    garment_path = args.garment_image or os.path.join(examples_data_dir, "garment.webp")
+    person_path = str(resolve_within(repo_dir, args.person_image or str(examples_data_dir / "model.webp")))
+    garment_path = str(resolve_within(repo_dir, args.garment_image or str(examples_data_dir / "garment.webp")))
 
     if not os.path.exists(person_path):
         print(f"Error: Person image not found: {person_path}")

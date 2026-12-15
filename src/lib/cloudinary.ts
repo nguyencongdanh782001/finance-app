@@ -3,8 +3,10 @@ import { v2 as cloudinary } from "cloudinary";
 const normalizeEnv = (value?: string) =>
   value
     ?.trim()
-    .replace(/^['"]+|['"]+$/g, "")
-    .replace(/^,+|,+$/g, "")
+    .replace(/^['"]/, "")
+    .replace(/['"]$/, "")
+    .replace(/^,+/, "")
+    .replace(/,+$/, "")
     .trim();
 
 cloudinary.config({
