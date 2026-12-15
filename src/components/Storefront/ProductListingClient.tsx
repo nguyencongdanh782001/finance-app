@@ -77,7 +77,7 @@ export default function ProductListingClient() {
   );
   useEffect(() => {
     fetch("/api/banners")
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then(
         (data: {
           banner?: ListingBanner | null;
@@ -127,7 +127,7 @@ export default function ProductListingClient() {
     if (categoryId) query.set("categoryId", categoryId);
     if (gender) query.set("gender", gender);
     fetch(`/api/products?${query}`, { signal })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: ProductListResponse) => {
         setResult(data);
         setFilterOpen(false);

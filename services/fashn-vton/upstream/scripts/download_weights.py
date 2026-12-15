@@ -13,8 +13,34 @@ This will download:
 
 import argparse
 import os
+from pathlib import Path
 
 from huggingface_hub import hf_hub_download
+
+
+class UnsafePathError(ValueError):
+    """Raised when a caller-supplied path escapes the allowed weights root."""
+
+
+def resolve_within(base: Path, raw_path: str) -> Path:
+    """Resolve ``raw_path`` and prove the result stays inside ``base``.
+
+    ``--weights-dir`` is untrusted CLI input. The resolved candidate must
+    remain inside the allowed weights root, otherwise we fail closed.
+    """
+    base_resolved = base.resolve()
+    target = base_resolved.joinpath(raw_path).resolve()
+    try:
+        target.relative_to(base_resolved)
+    except ValueError as exc:
+        raise UnsafePathError(f"path escapes {base_resolved}: {raw_path!r}") from exc
+    return target
+
+
+def weights_root() -> Path:
+    """Return the allowed weights root (FASHN_WEIGHTS_DIR or the current directory)."""
+    configured = os.environ.get("FASHN_WEIGHTS_DIR")
+    return Path(configured) if configured else Path.cwd()
 
 
 def download_tryon_model(weights_dir: str) -> str:
@@ -80,7 +106,7 @@ After downloading, use the pipeline:
     )
     args = parser.parse_args()
 
-    weights_dir = os.path.abspath(args.weights_dir)
+    weights_dir = str(resolve_within(weights_root(), args.weights_dir))
     os.makedirs(weights_dir, exist_ok=True)
 
     print(f"\nDownloading weights to: {weights_dir}\n")

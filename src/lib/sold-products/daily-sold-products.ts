@@ -113,10 +113,7 @@ const mapOrderItem = (item: OrderSoldItem): SoldProductListItem => {
   const unitPrice =
     item.quantity > 0 ? Math.round(totalAmount / item.quantity) : 0;
   const unitCost = toMoney(item.unitCost);
-  const saleDate =
-    item.order.source === "ONLINE"
-      ? item.order.placedAt
-      : item.order.placedAt;
+  const saleDate = item.order.placedAt;
 
   return {
     id: `order-item-${item.id}`,

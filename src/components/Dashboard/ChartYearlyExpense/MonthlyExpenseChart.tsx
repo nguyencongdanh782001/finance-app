@@ -74,8 +74,10 @@ export default function MonthlyExpenseChart({ data, isLoading }: Props) {
 
   const longestLabel = ticks
     .map((value) => formatCompactNumber(value))
-    .reduce((longest, current) =>
-      longest.length > current.length ? longest : current,
+    .reduce(
+      (longest, current) =>
+        longest.length > current.length ? longest : current,
+      "",
     );
 
   const estimatedWidth = Math.max(

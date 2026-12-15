@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
   const productId =
     typeof body === "object" && body !== null && "productId" in body
       ? Number(body.productId)
-      : NaN;
+      : Number.NaN;
   if (!Number.isInteger(productId) || productId < 1) return response();
 
   try {

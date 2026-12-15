@@ -18,6 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { createClientId } from "@/lib/client-id";
 import { formatCurrencyVND } from "@/helper/convertCurrency";
 import { toast } from "@/hook/use-toast";
 import type { DailyOrder, OfflineOrderPayload } from "@/interface/financeAPI";
@@ -100,10 +101,7 @@ const parseMoney = (value: string) => {
 const itemKey = (item: { productId: number; variantId: number | null }) =>
   `${item.productId}:${item.variantId ?? "product"}`;
 
-const createIdempotencyKey = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const createIdempotencyKey = () => createClientId();
 
 const emptyForm = (): OrderFormState => ({
   paymentMethod: "CASH",
@@ -1073,9 +1071,9 @@ function CouponSection({
 
   return (
     <div className="border-t border-[#EAE1E4] py-3">
-      <label className="mb-1.5 block text-xs font-semibold text-[#65545B]">
+      <span className="mb-1.5 block text-xs font-semibold text-[#65545B]">
         Mã giảm giá
-      </label>
+      </span>
       <div className="flex min-w-0 gap-2">
         <div className="relative min-w-0 flex-1">
           <TicketPercent className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9B8C91]" />
@@ -1086,6 +1084,7 @@ function CouponSection({
               event.key === "Enter" && !loading && void apply()
             }
             placeholder="Nhập mã giảm giá"
+            aria-label="Mã giảm giá"
             className="h-10 w-full min-w-0 rounded-lg border border-[#EAE1E4] bg-white pl-9 pr-3 text-sm uppercase outline-none focus:border-[#D96C8A] focus:ring-2 focus:ring-[#D96C8A]/15"
           />
         </div>
@@ -1259,8 +1258,8 @@ function OrderCart({
       <div className="flex h-125 min-h-0 shrink-0 flex-col overflow-hidden border-t border-[#EAE1E4] bg-white xl:h-auto xl:min-h-0 xl:flex-[1_1_55%] 3xl:flex-[1_1_auto]">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5">
           <div className="border-b border-[#EAE1E4] py-3">
-            <label className="text-xs font-bold text-[#2D2226]">
-              Khách hàng / số điện thoại
+            <div className="text-xs font-bold text-[#2D2226]">
+              <span>Khách hàng / số điện thoại</span>
               <div className="mt-1.5 flex gap-2">
                 <Input
                   standalone
@@ -1272,6 +1271,7 @@ function OrderCart({
                     onChange({ customerPhone: value, userId: null })
                   }
                   placeholder="Nhập số điện thoại khách hàng"
+                  aria-label="Số điện thoại khách hàng"
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
@@ -1299,7 +1299,7 @@ function OrderCart({
                   <span className="sr-only">Tìm khách hàng</span>
                 </Button>
               </div>
-            </label>
+            </div>
             {customer ? (
               <div className="mt-2 rounded-lg bg-[#FCEEF3] px-3 py-2 text-xs text-[#65545B]">
                 <p className="font-bold text-[#2D2226]">
@@ -1320,8 +1320,8 @@ function OrderCart({
             onApplied={onDiscountPreviewChange}
           />
           <div className="border-t border-[#EAE1E4] py-3">
-            <label className="block text-xs font-semibold text-[#65545B]">
-              Giảm tiền đơn hàng
+            <div className="block text-xs font-semibold text-[#65545B]">
+              <span>Giảm tiền đơn hàng</span>
               <div className="relative mt-1.5">
                 <NumericInput
                   standalone
@@ -1339,7 +1339,7 @@ function OrderCart({
                   đ
                 </span>
               </div>
-            </label>
+            </div>
             {manualDiscountAmount > totals.amount ? (
               <p className="mt-1.5 text-xs font-medium text-[#B3475E]">
                 Mức giảm không được vượt quá tạm tính đơn hàng.

@@ -26,7 +26,7 @@ function FavoritesContent() {
       return;
     }
     fetch("/api/me/favorites?limit=48")
-      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP `)))
       .then((data: { items: FavoriteItem[] }) => setItems(data.items || []))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
@@ -35,7 +35,7 @@ function FavoritesContent() {
   const retry = () => {
     setError(false); setLoading(true);
     fetch("/api/me/favorites?limit=48")
-      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP `)))
       .then((data: { items: FavoriteItem[] }) => setItems(data.items || []))
       .catch(() => setError(true)).finally(() => setLoading(false));
   };

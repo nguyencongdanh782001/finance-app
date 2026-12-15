@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { isValidEmailAddress } from "@/lib/email-validation";
 import AuthHeader from "@/components/Auth/AuthHeader";
 import {
   DropdownMenu,
@@ -137,7 +138,7 @@ const modeContent = {
 const normalizeEmailInput = (value: string) => value.trim().toLowerCase();
 
 const isValidEmailInput = (value: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return isValidEmailAddress(value);
 };
 
 const formatOtpTime = (seconds: number) => {

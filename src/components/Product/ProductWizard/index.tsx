@@ -4,6 +4,7 @@ import { Form, FormikProvider, useFormik, type FormikProps } from "formik";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createClientId } from "@/lib/client-id";
 import {
   ArrowLeft,
   Check,
@@ -86,10 +87,7 @@ const RichTextEditor = dynamic(
     ),
   },
 );
-const clientId = () =>
-  typeof crypto !== "undefined" && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random()}`;
+const clientId = () => createClientId();
 
 export default function ProductWizard({
   mode,

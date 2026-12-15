@@ -64,7 +64,7 @@ class AspectPreserveResize:
     def _resize_image_pil(
         self, img: Image.Image, scale_factor: float, interpolation: Optional[int] = None
     ) -> Image.Image:
-        if scale_factor == 1.0:
+        if abs(scale_factor - 1.0) < 1e-9:
             return img
 
         width, height = img.size
@@ -77,7 +77,7 @@ class AspectPreserveResize:
     def _resize_image_opencv(
         self, img: np.ndarray, scale_factor: float, interpolation: Optional[int] = None
     ) -> np.ndarray:
-        if scale_factor == 1.0:
+        if abs(scale_factor - 1.0) < 1e-9:
             return img
 
         height, width = img.shape[:2]

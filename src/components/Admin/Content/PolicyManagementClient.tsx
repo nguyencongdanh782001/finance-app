@@ -59,7 +59,7 @@ export function PolicyList() {
   const load = () => {
     setLoading(true);
     fetch("/api/admin/content/policies")
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { policies: Policy[] }) => setPolicies(data.policies))
       .catch(() => setError("Không thể tải danh sách chính sách."))
       .finally(() => setLoading(false));
@@ -212,7 +212,7 @@ export function PolicyForm({ id }: { id?: string }) {
   useEffect(() => {
     if (!id) return;
     fetch(`/api/admin/content/policies/${id}`)
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: { policy: Policy }) =>
         setValue({
           ...data.policy,
@@ -274,6 +274,7 @@ export function PolicyForm({ id }: { id?: string }) {
           </h1>
         </div>
         <button
+          type="submit"
           disabled={saving}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white"
         >

@@ -228,7 +228,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     if (!addressOpen || provinces.length) return;
     fetch("/api/locations/administrative")
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP `))))
       .then((data: AdministrativeProvince[]) => setProvinces(data))
       .catch(() =>
         setAddressError(

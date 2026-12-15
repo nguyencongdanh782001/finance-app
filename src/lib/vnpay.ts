@@ -39,7 +39,7 @@ const encode = (value: string) => encodeURIComponent(value).replace(/%20/g, "+")
 
 export function sortParams(params: Record<string, string>) {
   return Object.keys(params)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((key) => `${encode(key)}=${encode(params[key])}`)
     .join("&");
 }

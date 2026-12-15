@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { isValidEmailAddress } from "@/lib/email-validation";
 import AuthHeader from "@/components/Auth/AuthHeader";
 import { RESPONSE_CODES } from "@/constant/codes";
 import { financeAPI } from "@/endpoint/financeAPI";
@@ -31,7 +32,7 @@ const OTP_TTL_SECONDS = 5 * 60;
 const createEmptyOtp = () => Array.from({ length: OTP_LENGTH }, () => "");
 const normalizeEmailInput = (value: string) => value.trim().toLowerCase();
 const isValidEmailInput = (value: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return isValidEmailAddress(value);
 };
 
 const formatOtpTime = (seconds: number) => {

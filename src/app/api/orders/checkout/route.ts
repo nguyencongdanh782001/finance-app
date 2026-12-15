@@ -15,6 +15,9 @@ import {
   sendCustomerPushBestEffort,
 } from "@/lib/customer-notifications";
 import { getVietQrConfig } from "@/lib/vietqr";
+import { randomInt } from "node:crypto";
+
+const createOrderSuffix = () => String(randomInt(0, 1000)).padStart(3, "0");
 
 const fail = (message: string, status = 400) =>
   NextResponse.json({ message }, { status });
@@ -258,11 +261,7 @@ export async function POST(request: Request) {
               )
             : 0;
           const discountAmount = couponDiscount + membershipDiscount;
-          const orderNumber = `QN-${Date.now()}-${Math.floor(
-            Math.random() * 1000,
-          )
-            .toString()
-            .padStart(3, "0")}`;
+          const orderNumber = `QN-${Date.now()}-${createOrderSuffix()}`;
           const payable = Math.max(
             0,
             subtotal - discountAmount + quote.shippingFee,
@@ -517,9 +516,7 @@ export async function POST(request: Request) {
           : 0;
         const discountAmount = couponDiscount + membershipDiscount;
         const payable = Math.max(0, total - discountAmount + quote.shippingFee);
-        const orderNumber = `QN-${Date.now()}-${Math.floor(Math.random() * 1000)
-          .toString()
-          .padStart(3, "0")}`;
+        const orderNumber = `QN-${Date.now()}-${createOrderSuffix()}`;
         const created = await tx.order.create({
           data: {
             orderNumber,

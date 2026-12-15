@@ -112,7 +112,9 @@ export default function CategoryContainer() {
   };
 
   useEffect(() => {
-    fetchCategories(true);
+    fetchCategories(true).catch((error: unknown) => {
+      console.error("Không thể tải danh mục", error);
+    });
   }, []);
 
   useEffect(() => {

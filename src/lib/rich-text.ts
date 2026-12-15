@@ -78,7 +78,7 @@ export function sanitizeCompactRichTextHtml(value: string) {
 
 export function meaningfulText(value: string) {
   return value
-    .replace(/<[^>]*>/g, " ")
+    .replace(/<[^<>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/\s+/g, " ")
     .trim();

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-if [ -f ".env" ]; then
+if [[ -f ".env" ]]; then
   set -a
   # shellcheck disable=SC1091
   source ".env"
@@ -12,24 +12,24 @@ PRO_URL="${PRO_DATABASE_URL:-}"
 DEV_URL="${DEV_DATABASE_URL:-}"
 CONFIRM_VALUE="${CONFIRM_DEV_DB_RESET:-}"
 
-if [ -z "$PRO_URL" ]; then
+if [[ -z "$PRO_URL" ]]; then
   echo "Missing PRO_DATABASE_URL."
   echo "Add it to your local .env before cloning production data."
   exit 1
 fi
 
-if [ -z "$DEV_URL" ]; then
+if [[ -z "$DEV_URL" ]]; then
   echo "Missing dev database URL."
   echo "Set DEV_DATABASE_URL."
   exit 1
 fi
 
-if [ "$PRO_URL" = "$DEV_URL" ]; then
+if [[ "$PRO_URL" == "$DEV_URL" ]]; then
   echo "Refusing to run because production and development database URLs are identical."
   exit 1
 fi
 
-if [ "$CONFIRM_VALUE" != "clone-prod-to-dev" ]; then
+if [[ "$CONFIRM_VALUE" != "clone-prod-to-dev" ]]; then
   echo "This command overwrites the development database with production data."
   echo "Run it with CONFIRM_DEV_DB_RESET=clone-prod-to-dev when you are sure."
   exit 1
@@ -74,7 +74,7 @@ restore_dev_backup_on_error() {
   local restore_exit_code=$?
   set -e
 
-  if [ "$restore_exit_code" -eq 0 ]; then
+  if [[ "$restore_exit_code" -eq 0 ]]; then
     echo "Development database was restored from: $DEV_BACKUP"
   else
     echo "WARNING: Automatic development backup restore failed."
@@ -99,11 +99,11 @@ pg_restore --exit-on-error --no-owner --no-acl \
 
 echo "Applying current development migrations..."
 DEV_DATABASE_URL="$DEV_URL" DATABASE_URL="$DEV_URL" \
-npx prisma migrate deploy --schema prisma/schema.prisma
+npm exec --no -- prisma migrate deploy --schema prisma/schema.prisma
 
 echo "Checking development migration status..."
 DEV_DATABASE_URL="$DEV_URL" DATABASE_URL="$DEV_URL" \
-npx prisma migrate status --schema prisma/schema.prisma
+npm exec --no -- prisma migrate status --schema prisma/schema.prisma
 
 trap - ERR
 

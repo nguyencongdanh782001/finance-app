@@ -32,7 +32,7 @@ const normalizeText = (value: unknown) => String(value ?? "").trim();
 const normalizedKey = (value: string) => value.trim().toLocaleLowerCase("vi");
 const normalizeCategoryReference = (value: ImportCellValue) => {
   const reference = normalizeText(value);
-  const displayValue = reference.match(/^(\d+)\s*[-–—|]\s*.+$/);
+  const displayValue = reference.match(/^(\d+)\s*[-–—|]\s*\S/);
   return displayValue?.[1] || reference;
 };
 
@@ -335,23 +335,41 @@ const parseStatus = (value: ImportCellValue) => {
   return statuses.get(normalized) || null;
 };
 
+const PRIVATE_IPV4_RANGES: Array<[number, number]> = [
+  [0x7f000000, 0xff000000], // 127.0.0.0/8
+  [0x0a000000, 0xff000000], // 10.0.0.0/8
+  [0xc0a80000, 0xffff0000], // 192.168.0.0/16
+  [0xac100000, 0xfff00000], // 172.16.0.0/12
+  [0xa9fe0000, 0xffff0000], // 169.254.0.0/16 (link-local / metadata)
+];
+
+const parseIpv4 = (host: string) => {
+  const parts = host.split(".");
+  if (parts.length !== 4) return null;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const octet = Number(part);
+    if (octet > 255) return null;
+    value = value * 256 + octet;
+  }
+  return value;
+};
+
+const isPrivateHost = (host: string) => {
+  if (host === "localhost" || host === "0.0.0.0" || host === "::1") return true;
+  const ipv4 = parseIpv4(host);
+  if (ipv4 === null) return false;
+  return PRIVATE_IPV4_RANGES.some(
+    ([network, mask]) => (ipv4 & mask) === network,
+  );
+};
+
 const isSafeImageUrl = (value: string) => {
   try {
     const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-    const host = url.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host === "0.0.0.0" ||
-      host === "169.254.169.254" ||
-      host === "::1" ||
-      /^127\./.test(host) ||
-      /^10\./.test(host) ||
-      /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-    )
-      return false;
-    return true;
+    return !isPrivateHost(url.hostname.toLowerCase());
   } catch {
     return false;
   }

@@ -49,10 +49,8 @@ const base64ToBytes = (value: string) => {
 const bytesToBase64Url = (value: ArrayBuffer | null) => {
   if (!value) throw new Error("Push subscription không hợp lệ.");
   const bytes = new Uint8Array(value);
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  const base64 = btoa(String.fromCharCode(...bytes)).replace(/=+$/, "");
+  return base64.replace(/\+/g, "-").replace(/\//g, "_");
 };
 
 export default function CustomerNotificationCenter() {

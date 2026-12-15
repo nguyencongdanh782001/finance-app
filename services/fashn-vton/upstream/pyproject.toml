@@ -26,25 +26,25 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
-    "safetensors>=0.3.0",
-    "huggingface_hub>=0.20.0",
-    "pillow>=9.0.0",
-    "numpy>=1.21.0",
-    "opencv-python>=4.5.0",
-    "tqdm>=4.65.0",
-    "einops>=0.6.0",
-    "onnxruntime-gpu>=1.14.0",
-    "matplotlib>=3.5.0",
-    "fashn-human-parser>=0.1.1",
+    "torch==2.14.1",
+    "torchvision==0.29.2",
+    "safetensors==0.8.0",
+    "huggingface_hub==2.7.0",
+    "pillow==12.3.0",
+    "numpy==2.2.6",
+    "opencv-python==5.1.0.95",
+    "tqdm==4.70.1",
+    "einops==0.8.2",
+    "onnxruntime-gpu==1.23.2",
+    "matplotlib==3.10.6",
+    "fashn-human-parser==0.1.1",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0.0",
-    "black>=23.0.0",
-    "ruff>=0.0.270",
+    "pytest==9.2.0",
+    "black==26.5.1",
+    "ruff==0.17.7",
 ]
 
 [project.urls]

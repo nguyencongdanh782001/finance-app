@@ -267,7 +267,22 @@ const CustomSelect = React.forwardRef<
                             key={opt.value || `${idx}`}
                           >
                             <div
-                              onClick={() => onMultiSelect(opt.value)}
+                              role="button"
+                              tabIndex={opt.disabled ? -1 : 0}
+                              aria-pressed={Boolean(value?.includes(opt.value))}
+                              aria-disabled={opt.disabled || undefined}
+                              onClick={() => {
+                                if (!opt.disabled) onMultiSelect(opt.value);
+                              }}
+                              onKeyDown={(event) => {
+                                if (
+                                  !opt.disabled &&
+                                  (event.key === "Enter" || event.key === " ")
+                                ) {
+                                  event.preventDefault();
+                                  onMultiSelect(opt.value);
+                                }
+                              }}
                               className={`h-fit w-full grid grid-cols-[1fr_auto] items-center justify-between text-sm ${opt.disabled && "hidden"}`}
                               style={{
                                 gridTemplateColumns: "1fr auto",

@@ -72,7 +72,7 @@ def _create_hybrid_contour_bounded_mask(
     )
 
     # Remove pixels too far from contour
-    bounded_extra_coords = np.where(bounded_extra)
+    bounded_extra_coords = np.nonzero(bounded_extra)
     extra_distances = distance_from_contour[bounded_extra]
     remove_mask = extra_distances > scaled_threshold
     remove_coords = (bounded_extra_coords[0][remove_mask], bounded_extra_coords[1][remove_mask])

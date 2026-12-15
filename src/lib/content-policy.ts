@@ -38,7 +38,8 @@ export const slugify = (value: string) =>
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "")
     .slice(0, 100) || "chinh-sach";
 
 export const sanitizePolicyHtml = (value: string) =>

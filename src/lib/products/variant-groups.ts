@@ -4,6 +4,7 @@ import type {
   ProductSizeVariantFormValue,
   ProductVariantFormValue,
 } from "@/interface/product";
+import { createClientId } from "../client-id.ts";
 
 export const SIZE_PRESETS = {
   "Thời trang": ["XS", "S", "M", "L", "XL", "XXL"],
@@ -15,9 +16,7 @@ export const SIZE_PRESETS = {
 const CLOTHING_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 export const createVariantClientId = (prefix = "variant") =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? `${prefix}-${crypto.randomUUID()}`
-    : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  createClientId(prefix);
 
 export const normalizeVariantLabel = (value: string) =>
   value.trim().replace(/\s+/g, " ");
@@ -28,7 +27,7 @@ export const normalizedVariantKey = (value: string) =>
 const imageSignature = (images: ProductImageDraftValue[]) =>
   images
     .map((image) => `${image.publicId || ""}|${image.url}`)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join("::");
 
 const cloneImages = (images: ProductImageDraftValue[]) =>

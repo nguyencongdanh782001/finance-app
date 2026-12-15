@@ -2,12 +2,39 @@
 """Basic inference example."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 from fashn_vton import TryOnPipeline
+
+
+class UnsafePathError(ValueError):
+    """Raised when a caller-supplied path escapes the allowed output root."""
+
+
+def resolve_within(base: Path, raw_path: str) -> Path:
+    """Resolve ``raw_path`` and prove the result stays inside ``base``.
+
+    CLI arguments are untrusted input (a mistaken or hostile ``--output-dir``
+    could point outside the workspace). The resolved candidate must remain
+    inside the resolved base directory, otherwise we fail closed.
+    """
+    base_resolved = base.resolve()
+    target = base_resolved.joinpath(raw_path).resolve()
+    try:
+        target.relative_to(base_resolved)
+    except ValueError as exc:
+        raise UnsafePathError(f"path escapes {base_resolved}: {raw_path!r}") from exc
+    return target
+
+
+def output_root() -> Path:
+    """Return the allowed root for generated files (override with FASHN_OUTPUT_ROOT)."""
+    configured = os.environ.get("FASHN_OUTPUT_ROOT")
+    return Path(configured) if configured else Path.cwd()
 
 
 def main():
@@ -109,7 +136,7 @@ Example:
     )
 
     # Save outputs
-    output_dir = Path(args.output_dir)
+    output_dir = resolve_within(output_root(), args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     for i, output_image in enumerate(result.images):

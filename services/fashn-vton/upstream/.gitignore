@@ -92,9 +92,7 @@ debug_outputs/
 test_outputs/
 test_outputs_*/
 
-# uv
-uv.lock
-
+# uv (uv.lock is committed so dependency versions are reproducible)
 # Images
 *.png
 *.jpg

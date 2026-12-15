@@ -40,7 +40,7 @@ export async function GET(
 
   const monthlyId = Number(id);
 
-  if (!monthlyId || isNaN(monthlyId)) {
+  if (!monthlyId || Number.isNaN(monthlyId)) {
     return NextResponse.json(
       { message: "Invalid monthlyFinanceId" },
       { status: 400 },
