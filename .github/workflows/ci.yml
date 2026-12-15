@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history gives SonarQube Cloud accurate blame/new-code detection.
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,5 +44,15 @@ jobs:
       - name: Type check
         run: npm run type-check
 
+      - name: Test coverage
+        run: npm run test:coverage
+
       - name: Build
         run: npm run build
+
+      - name: SonarQube Cloud scan
+        # Forks do not receive repository secrets; skip them rather than fail.
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
