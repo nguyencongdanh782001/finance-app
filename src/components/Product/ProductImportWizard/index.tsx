@@ -586,7 +586,7 @@ export default function ProductImportWizard() {
             />
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <label htmlFor="import-create-missing-categories" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
+            <label htmlFor="import-create-missing-categories" aria-label="Tạo danh mục còn thiếu" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
               <input
                 id="import-create-missing-categories"
                 type="checkbox"
@@ -605,7 +605,7 @@ export default function ProductImportWizard() {
                 </span>
               </span>
             </label>
-            <label htmlFor="import-force-private" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
+            <label htmlFor="import-force-private" aria-label="Ép tất cả về Riêng tư" className="flex cursor-pointer items-start gap-3 rounded-xl border border-(--admin-border) p-4">
               <input
                 id="import-force-private"
                 type="checkbox"

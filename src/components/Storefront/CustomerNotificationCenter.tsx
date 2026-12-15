@@ -49,7 +49,7 @@ const base64ToBytes = (value: string) => {
 const bytesToBase64Url = (value: ArrayBuffer | null) => {
   if (!value) throw new Error("Push subscription không hợp lệ.");
   const bytes = new Uint8Array(value);
-  const base64 = btoa(String.fromCharCode(...bytes)).replace(/=+$/, "");
+  const base64 = btoa(String.fromCharCode(...bytes)).replace(/={1,2}$/, "");
   return base64.replace(/\+/g, "-").replace(/\//g, "_");
 };
 

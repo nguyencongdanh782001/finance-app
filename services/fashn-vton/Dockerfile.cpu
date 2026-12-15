@@ -12,9 +12,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY upstream /opt/fashn-vton
-COPY requirements.txt ./requirements.txt
 RUN python3 -m pip install --only-binary :all: --upgrade pip==26.1.1 \
-    && python3 -m pip install --only-binary :all: -r requirements.txt \
+    && python3 -m pip install --only-binary :all: \
+        fastapi==0.162.5 \
+        "uvicorn[standard]==0.54.0" \
+        python-multipart==0.0.9 \
+        Pillow==12.3.0 \
+        torch==2.14.1 \
+        torchvision==0.29.2 \
     && python3 -m pip install --only-binary :all: /opt/fashn-vton \
     && python3 -m pip uninstall -y onnxruntime-gpu \
     && python3 -m pip install --only-binary :all: onnxruntime==1.23.2
