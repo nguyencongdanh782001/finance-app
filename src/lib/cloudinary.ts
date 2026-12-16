@@ -6,7 +6,7 @@ const stripTrailingCommas = (value: string) => {
   return value.slice(0, end);
 };
 
-const normalizeEnv = (value?: string) => {
+export const normalizeEnv = (value?: string) => {
   if (value === undefined) return undefined;
   const trimmed = value
     .trim()

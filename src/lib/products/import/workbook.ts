@@ -178,7 +178,7 @@ export async function createProductImportTemplate() {
       });
     row.alignment = { vertical: "top", wrapText: true };
   });
-  instructions.protect("finance-app-template", {
+  await instructions.protect("finance-app-template", {
     selectLockedCells: true,
     selectUnlockedCells: true,
   });

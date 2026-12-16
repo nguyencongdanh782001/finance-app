@@ -105,7 +105,7 @@ export default function FormRevenue(props: FormRevenueProps) {
               pattern="^\d+(\.\d*)?$"
               disabled={isSubmitting || isLoading || reload}
               onBlur={() => {
-                if (dirty) submitForm();
+                if (dirty) void submitForm();
               }}
             />
           )}
@@ -132,7 +132,7 @@ export default function FormRevenue(props: FormRevenueProps) {
               pattern="^\d+(\.\d*)?$"
               disabled={isSubmitting || isLoading || reload}
               onBlur={() => {
-                if (dirty) submitForm();
+                if (dirty) void submitForm();
               }}
             />
           )}

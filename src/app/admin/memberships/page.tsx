@@ -97,7 +97,7 @@ export default function MembershipTiersPage() {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const errors = await validation.validateForm(form);
-    validation.setTouched(
+    void validation.setTouched(
       Object.keys(errors).reduce(
         (result, key) => ({ ...result, [key]: true }),
         {},

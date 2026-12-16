@@ -246,7 +246,7 @@ export default function DiscountsPage() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const errors = await validation.validateForm(form);
-    validation.setTouched(
+    void validation.setTouched(
       Object.keys(errors).reduce(
         (result, key) => ({ ...result, [key]: true }),
         {},

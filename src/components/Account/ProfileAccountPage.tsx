@@ -288,8 +288,8 @@ export default function ProfileAccountPage() {
                       {...profileFormik.getFieldProps("firstName")}
                       onChange={(event) => {
                         const firstName = event.target.value;
-                        profileFormik.setFieldValue("firstName", firstName);
-                        profileFormik.setFieldValue(
+                        void profileFormik.setFieldValue("firstName", firstName);
+                        void profileFormik.setFieldValue(
                           "displayName",
                           `${firstName} ${profileFormik.values.lastName}`.trim(),
                         );
@@ -303,8 +303,8 @@ export default function ProfileAccountPage() {
                       {...profileFormik.getFieldProps("lastName")}
                       onChange={(event) => {
                         const lastName = event.target.value;
-                        profileFormik.setFieldValue("lastName", lastName);
-                        profileFormik.setFieldValue(
+                        void profileFormik.setFieldValue("lastName", lastName);
+                        void profileFormik.setFieldValue(
                           "displayName",
                           `${profileFormik.values.firstName} ${lastName}`.trim(),
                         );
@@ -318,8 +318,8 @@ export default function ProfileAccountPage() {
                       value={profileFormik.values.birthday}
                       hasError={Boolean(profileError("birthday"))}
                       onChange={(birthday) => {
-                        profileFormik.setFieldValue("birthday", birthday);
-                        profileFormik.setFieldTouched("birthday", true, false);
+                        void profileFormik.setFieldValue("birthday", birthday);
+                        void profileFormik.setFieldTouched("birthday", true, false);
                       }}
                       className="h-11 rounded-xl! border-[#EAE1E4] bg-[#FFFDFC] shadow-none"
                     />
@@ -335,7 +335,7 @@ export default function ProfileAccountPage() {
                       maxLength={10}
                       pattern="0(3|5|7|8|9)[0-9]{8}"
                       onChange={(event) => {
-                        profileFormik.setFieldValue(
+                        void profileFormik.setFieldValue(
                           "phone",
                           event.target.value.replace(/\D/g, "").slice(0, 10),
                         );
@@ -348,8 +348,8 @@ export default function ProfileAccountPage() {
                     <Select
                       value={profileFormik.values.gender}
                       onValueChange={(gender) => {
-                        profileFormik.setFieldValue("gender", gender);
-                        profileFormik.setFieldTouched("gender", true, false);
+                        void profileFormik.setFieldValue("gender", gender);
+                        void profileFormik.setFieldTouched("gender", true, false);
                       }}
                     >
                       <SelectTrigger

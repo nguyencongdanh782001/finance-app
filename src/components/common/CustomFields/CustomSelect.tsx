@@ -89,7 +89,7 @@ const CustomSelect = React.forwardRef<
 
     const onSingleSelect = (v: string) => {
       if (!preventDefault) {
-        setFieldValue(name, v);
+        void setFieldValue(name, v);
       }
       if (onManualSelect) onManualSelect(v);
       setOpen(false);
@@ -102,7 +102,7 @@ const CustomSelect = React.forwardRef<
         if (v === null) return;
 
         if (v === "") {
-          setFieldValue(name, []);
+          void setFieldValue(name, []);
           return;
         }
 
@@ -112,7 +112,7 @@ const CustomSelect = React.forwardRef<
           gr.add(v);
         }
 
-        setFieldValue(name, [...gr]);
+        void setFieldValue(name, [...gr]);
       }
 
       if (onManualSelect) onManualSelect(v);

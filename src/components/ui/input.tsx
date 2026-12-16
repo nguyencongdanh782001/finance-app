@@ -76,7 +76,7 @@ const Input = React.forwardRef<
       const v = e.target.value;
       if (!regex || regex.test(v) || v === "") {
         if (form && field) {
-          form.setFieldValue(name, v);
+          void form.setFieldValue(name, v);
         } else {
           props.onChange?.(e);
         }
@@ -116,7 +116,7 @@ const Input = React.forwardRef<
                 size="icon-xs"
                 className="p-0!"
                 onClick={() => {
-                  if (form && field) form.setFieldValue(name, "");
+                  if (form && field) void form.setFieldValue(name, "");
                   else
                     props.onChange?.({
                       target: { value: "" },
