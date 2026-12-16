@@ -76,7 +76,7 @@ const NumericInput = React.forwardRef<
     const handleChange = (e: NumberFormatValues) => {
       const v = e.value;
       if (!regex || regex.test(v) || v === "") {
-        if (form && field) form.setFieldValue(name, v);
+        if (form && field) void form.setFieldValue(name, v);
       }
       onManualChange?.(v);
     };
@@ -121,7 +121,7 @@ const NumericInput = React.forwardRef<
               <Button
                 variant="ghost"
                 onClick={() => {
-                  if (form && field) form.setFieldValue(name, "");
+                  if (form && field) void form.setFieldValue(name, "");
                   onManualChange?.("");
                   onManualClear?.();
                 }}

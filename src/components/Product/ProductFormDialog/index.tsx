@@ -205,7 +205,7 @@ export default function ProductFormDialog({
     const existing = new Set(
       formik.values.variants.map((v) => `${v.color}|${v.size}`),
     );
-    formik.setFieldValue("variants", [
+    void formik.setFieldValue("variants", [
       ...formik.values.variants,
       ...combos
         .filter((v) => !existing.has(`${v.color}|${v.size}`))

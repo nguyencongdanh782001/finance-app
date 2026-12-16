@@ -108,7 +108,7 @@ export default function FormNote(props: FormNoteProps) {
               onInput={(e) => resizeTextarea(e.currentTarget)}
               disabled={isSubmitting || isLoading || reload}
               onBlur={() => {
-                if (dirty) submitForm();
+                if (dirty) void submitForm();
               }}
             />
           )}

@@ -1171,7 +1171,7 @@ function AddressForm({
                 inputClassName={`${addressInputClass} ${formik.touched.city && formik.errors.city ? addressErrorBorderClass : ""}`}
                 className={`h-11! w-full! min-w-0! rounded-xl! ${formik.touched.city && formik.errors.city ? addressErrorBorderClass : ""}`}
                 onManualSelect={(name) => {
-                  formik.setValues({
+                  void formik.setValues({
                     ...formik.values,
                     city: name || "",
                     district: "",

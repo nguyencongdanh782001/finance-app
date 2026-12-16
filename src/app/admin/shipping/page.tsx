@@ -656,13 +656,13 @@ export default function ShippingPage() {
                           )}
                           clearable
                           onClear={() => {
-                            promotionFormik.setFieldValue(field, "");
-                            promotionFormik.setFieldTouched(field, true, false);
+                            void promotionFormik.setFieldValue(field, "");
+                            void promotionFormik.setFieldTouched(field, true, false);
                           }}
                           className={`${control} w-full! pr-10! ${promotionFormik.touched[field] && promotionFormik.errors[field] ? "border-red-500!" : ""}`}
                           onChange={(value) => {
-                            promotionFormik.setFieldValue(field, value);
-                            promotionFormik.setFieldTouched(field, true, false);
+                            void promotionFormik.setFieldValue(field, value);
+                            void promotionFormik.setFieldTouched(field, true, false);
                           }}
                         />
                       </div>
@@ -784,7 +784,7 @@ export default function ShippingPage() {
                   size="icon-sm"
                   onClick={() => {
                     setEditing(item.id);
-                    promotionFormik.setValues({
+                    void promotionFormik.setValues({
                       ...item,
                       minimumOrderValue: String(item.minimumOrderValue),
                       discountPercent: String(item.discountPercent),

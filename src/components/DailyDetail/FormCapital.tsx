@@ -98,7 +98,7 @@ export default function FormCapital(props: FormCapitalProps) {
               pattern="^\d+(\.\d*)?$"
               disabled={isSubmitting || isLoading || reload}
               onBlur={() => {
-                if (dirty) submitForm();
+                if (dirty) void submitForm();
               }}
             />
           )}
@@ -125,7 +125,7 @@ export default function FormCapital(props: FormCapitalProps) {
               pattern="^\d+(\.\d*)?$"
               disabled={isSubmitting || isLoading || reload}
               onBlur={() => {
-                if (dirty) submitForm();
+                if (dirty) void submitForm();
               }}
             />
           )}
