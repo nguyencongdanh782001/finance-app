@@ -12,9 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY upstream /opt/fashn-vton
 COPY requirements.txt ./requirements.txt
-RUN python3.11 -m pip install --only-binary :all: --upgrade pip==26.1.1 \
-    && python3.11 -m pip install --only-binary :all: -r requirements.txt \
-    && python3.11 -m pip install --only-binary :all: /opt/fashn-vton
+RUN python3.11 -m pip install --only-binary=:all: --upgrade pip==26.1.1 \
+    && python3.11 -m pip install --only-binary=:all: -r requirements.txt \
+    && python3.11 -m pip install --only-binary=:all: /opt/fashn-vton
 
 COPY app.py ./app.py
 RUN mkdir -p /models/fashn-vton \
