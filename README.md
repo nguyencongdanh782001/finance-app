@@ -63,6 +63,28 @@ project. Đây là PostgreSQL custom dump, có thể khôi phục bằng `pg_res
 Các file backup local đã được thêm vào `.gitignore` và không được commit lên
 repository.
 
+### Dữ liệu mẫu và tài khoản demo
+
+Sau khi database development đã chạy migration, tạo dữ liệu kiểm thử bằng:
+
+```bash
+npm run seed
+```
+
+Lệnh seed có thể chạy lại nhiều lần và chỉ dùng `DEV_DATABASE_URL` hoặc
+`DATABASE_URL`; lệnh sẽ từ chối chạy khi môi trường là production.
+
+Các tài khoản demo đều dùng mật khẩu `Demo@123456`:
+
+```text
+superadmin@example.com  (SUPER_ADMIN)
+admin@example.com       (ADMIN)
+customer@example.com    (CUSTOMER)
+```
+
+Dữ liệu bao gồm membership, danh mục, thương hiệu, sản phẩm, coupon, đơn hàng,
+đánh giá, giỏ hàng, wishlist, nội dung trang chủ và dữ liệu tài chính mẫu.
+
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 # finance-app
