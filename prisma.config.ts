@@ -6,9 +6,36 @@ import { defineConfig } from "prisma/config";
 const isProductionDeployment =
   process.env.VERCEL_ENV === "production" ||
   process.env.NEXT_PUBLIC_NODE_ENV === "production";
+
+const normalizeDatabaseUrl = (value: string | undefined) => {
+  const normalized = value?.trim();
+  if (!normalized) return undefined;
+
+  return normalized.replace(/^("|')(.*)\1$/, "$2");
+};
+
+const isPostgresUrl = (value: string | undefined) =>
+  value?.startsWith("postgresql://") || value?.startsWith("postgres://");
+
+const directProductionUrl = normalizeDatabaseUrl(
+  process.env["PRO_DIRECT_DATABASE_URL"],
+);
+const pooledProductionUrl = normalizeDatabaseUrl(
+  process.env["PRO_DATABASE_URL"],
+);
+const developmentUrl = normalizeDatabaseUrl(
+  process.env["DEV_DATABASE_URL"] || process.env["DATABASE_URL"],
+);
+
 const databaseUrl = isProductionDeployment
-  ? process.env["PRO_DIRECT_DATABASE_URL"] || process.env["PRO_DATABASE_URL"]
-  : process.env["DEV_DATABASE_URL"] || process.env["DATABASE_URL"];
+  ? [directProductionUrl, pooledProductionUrl].find(isPostgresUrl)
+  : developmentUrl;
+
+if (isProductionDeployment && !databaseUrl) {
+  throw new Error(
+    "PRO_DATABASE_URL must be a PostgreSQL URL starting with postgresql:// or postgres://.",
+  );
+}
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
