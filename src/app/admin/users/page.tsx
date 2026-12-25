@@ -15,6 +15,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { isValidEmailAddress } from "@/lib/email-validation";
+import {
+  isValidPassword,
+  isValidVietnamesePhone,
+  normalizeVietnamesePhone,
+} from "@/lib/auth/validation";
 import {
   ArrowUpRight,
   Loader2,
@@ -62,6 +68,41 @@ const roleOptions = [
   { value: "ADMIN", label: "Quản trị viên" },
   { value: "CUSTOMER", label: "Người dùng" },
 ];
+const validCreateRoles = new Set(roleOptions.map((option) => option.value));
+
+type NewUser = {
+  displayName: string;
+  phone: string;
+  email: string;
+  password: string;
+  role: string;
+};
+
+type NewUserErrors = Partial<Record<keyof NewUser, string>>;
+
+const validateNewUser = (user: NewUser): NewUserErrors => {
+  const errors: NewUserErrors = {};
+  const phone = normalizeVietnamesePhone(user.phone.trim());
+  const email = user.email.trim();
+
+  if (!user.displayName.trim()) {
+    errors.displayName = "Vui lòng nhập tên hiển thị.";
+  }
+  if (!phone || !isValidVietnamesePhone(phone)) {
+    errors.phone = "Số điện thoại Việt Nam không hợp lệ.";
+  }
+  if (!email || !isValidEmailAddress(email)) {
+    errors.email = "Email không hợp lệ.";
+  }
+  if (!isValidPassword(user.password)) {
+    errors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
+  }
+  if (!validCreateRoles.has(user.role)) {
+    errors.role = "Vui lòng chọn role hợp lệ.";
+  }
+
+  return errors;
+};
 
 const formatMoney = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
 
@@ -113,13 +154,14 @@ export default function UsersPage() {
   const [creating, setCreating] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [roleUpdating, setRoleUpdating] = useState<number | null>(null);
-  const [newUser, setNewUser] = useState({
+  const [newUser, setNewUser] = useState<NewUser>({
     displayName: "",
     phone: "",
     email: "",
     password: "",
     role: "CUSTOMER",
   });
+  const [newUserErrors, setNewUserErrors] = useState<NewUserErrors>({});
 
   const load = async () => {
     setLoading(true);
@@ -172,6 +214,10 @@ export default function UsersPage() {
 
   const createUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const errors = validateNewUser(newUser);
+    setNewUserErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setCreating(true);
     setMessage("");
     try {
@@ -192,6 +238,7 @@ export default function UsersPage() {
         password: "",
         role: "CUSTOMER",
       });
+      setNewUserErrors({});
       setMessage("Đã tạo tài khoản người dùng.");
       setCreateOpen(false);
       await load();
@@ -227,53 +274,85 @@ export default function UsersPage() {
             onSubmit={createUser}
             className="mt-2 grid gap-3 sm:grid-cols-2"
           >
-            <Input
-              required
-              value={newUser.displayName}
-              onChange={(event) =>
-                setNewUser({ ...newUser, displayName: event.target.value })
-              }
-              placeholder="Tên hiển thị"
-              className={inputClassName}
-            />
-            <Input
-              required
-              type="tel"
-              inputMode="tel"
-              value={newUser.phone}
-              onChange={(event) =>
-                setNewUser({ ...newUser, phone: event.target.value })
-              }
-              placeholder="Số điện thoại"
-              className={inputClassName}
-            />
-            <Input
-              required
-              type="email"
-              value={newUser.email}
-              onChange={(event) =>
-                setNewUser({ ...newUser, email: event.target.value })
-              }
-              placeholder="Email"
-              className={inputClassName}
-            />
-            <Input
-              required
-              type="password"
-              value={newUser.password}
-              onChange={(event) =>
-                setNewUser({ ...newUser, password: event.target.value })
-              }
-              placeholder="Mật khẩu tối thiểu 8 ký tự"
-              className={inputClassName}
-            />
-            <AdminSelect
-              name="new-user-role"
-              value={newUser.role}
-              onChange={(value) => setNewUser({ ...newUser, role: value })}
-              options={roleOptions}
-              placeholder="Cấp role"
-            />
+            <div className="grid gap-1">
+              <Input
+                required
+                value={newUser.displayName}
+                onChange={(event) =>
+                  setNewUser({ ...newUser, displayName: event.target.value })
+                }
+                placeholder="Tên hiển thị"
+                className={inputClassName}
+                aria-invalid={Boolean(newUserErrors.displayName)}
+              />
+              {newUserErrors.displayName ? (
+                <p className="text-xs text-red-600">
+                  {newUserErrors.displayName}
+                </p>
+              ) : null}
+            </div>
+            <div className="grid gap-1">
+              <Input
+                required
+                type="tel"
+                inputMode="tel"
+                value={newUser.phone}
+                onChange={(event) =>
+                  setNewUser({ ...newUser, phone: event.target.value })
+                }
+                placeholder="Số điện thoại"
+                className={inputClassName}
+                aria-invalid={Boolean(newUserErrors.phone)}
+              />
+              {newUserErrors.phone ? (
+                <p className="text-xs text-red-600">{newUserErrors.phone}</p>
+              ) : null}
+            </div>
+            <div className="grid gap-1">
+              <Input
+                required
+                type="email"
+                value={newUser.email}
+                onChange={(event) =>
+                  setNewUser({ ...newUser, email: event.target.value })
+                }
+                placeholder="Email"
+                className={inputClassName}
+                aria-invalid={Boolean(newUserErrors.email)}
+              />
+              {newUserErrors.email ? (
+                <p className="text-xs text-red-600">{newUserErrors.email}</p>
+              ) : null}
+            </div>
+            <div className="grid gap-1">
+              <Input
+                required
+                type="password"
+                value={newUser.password}
+                onChange={(event) =>
+                  setNewUser({ ...newUser, password: event.target.value })
+                }
+                placeholder="Mật khẩu tối thiểu 8 ký tự"
+                className={inputClassName}
+                aria-invalid={Boolean(newUserErrors.password)}
+              />
+              {newUserErrors.password ? (
+                <p className="text-xs text-red-600">{newUserErrors.password}</p>
+              ) : null}
+            </div>
+            <div className="grid gap-1">
+              <AdminSelect
+                name="new-user-role"
+                value={newUser.role}
+                onChange={(value) => setNewUser({ ...newUser, role: value })}
+                options={roleOptions}
+                placeholder="Cấp role"
+                hasError={Boolean(newUserErrors.role)}
+              />
+              {newUserErrors.role ? (
+                <p className="text-xs text-red-600">{newUserErrors.role}</p>
+              ) : null}
+            </div>
             <Button
               type="submit"
               disabled={creating}
@@ -304,7 +383,7 @@ export default function UsersPage() {
               )}
             </p>
           </div>
-          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(240px,1fr)_150px_150px] lg:w-[620px]">
+          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(240px,1fr)_150px_150px] lg:w-155">
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}

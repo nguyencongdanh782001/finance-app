@@ -7,6 +7,7 @@
     "db:backup:prod": "bash scripts/backup-prod-db.sh",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:clone-prod-to-dev": "bash scripts/clone-prod-to-dev-db.sh",
+    "seed": "node --no-warnings --experimental-strip-types --env-file-if-exists=.env prisma/seed.ts",
     "dev": "next dev --webpack",
     "format": "prettier --write .",
     "lint": "eslint . --max-warnings=0",
