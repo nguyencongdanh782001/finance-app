@@ -13,6 +13,20 @@ const runtimeCaching = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: {},
+  // Native/wasm-heavy packages must stay outside the webpack bundle.
+  serverExternalPackages: [
+    "sharp",
+    "@tensorflow/tfjs-core",
+    "@tensorflow/tfjs-converter",
+    "@tensorflow/tfjs-backend-cpu",
+    "@tensorflow-models/blazeface",
+  ],
+  // The face-privacy model files are read with fs from process.cwd().
+  outputFileTracingIncludes: {
+    "/api/virtual-try-on": [
+      "./src/lib/virtual-try-on/models/blazeface/**/*",
+    ],
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
   },

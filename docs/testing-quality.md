@@ -68,6 +68,7 @@ Test tự động chỉ được ghi là đạt khi lệnh chạy thực tế k�
 | TC-IMPORT-01 | Nhập sản phẩm | File đúng template | Tạo import job và xử lý dữ liệu | Thiếu cột, dòng lỗi, file sai loại, SKU trùng |
 | TC-NOTIFY-01 | Thông báo | Có notification chưa đọc | Hiển thị và đánh dấu đã đọc | Notification của user khác, ID không tồn tại |
 | TC-AI-01 | Chat/try-on | Request hợp lệ và file hợp lệ | Trả kết quả hoặc lỗi có kiểm soát | Prompt rỗng, file quá lớn, provider timeout |
+| TC-AI-02 | Try-on bảo mật khuôn mặt | Ảnh toàn thân một người có khuôn mặt | Ảnh gửi AI đã cắt bỏ mặt (chỉ còn thân), không EXIF; ảnh kết quả được kiểm tra và che xám mặt nếu còn | Ảnh không có mặt (422 `FACE_NOT_DETECTED`), ảnh cận cảnh còn quá ít phần thân (422 `BODY_TOO_SMALL`), ảnh nhiều người (mặt còn lại bị che xám), AI trả ảnh có mặt (bị che xám) |
 | TC-FIN-01 | Dashboard tài chính | Có dữ liệu tháng/ngày | Tính đúng doanh thu, chi phí, lợi nhuận | Tháng không tồn tại, dữ liệu thiếu, quyền không hợp lệ |
 
 ### 5.1. Test case chi tiết theo từng màn hình

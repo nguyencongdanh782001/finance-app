@@ -79,6 +79,8 @@
 - Khách đã mua sản phẩm có thể tạo đánh giá và ảnh đánh giá.
 - Quản trị viên xem, duyệt, ẩn hoặc xử lý đánh giá.
 - Hỗ trợ sản phẩm đã xem, sản phẩm đã mua, gợi ý, chat assistant và virtual try-on.
+- Virtual try-on bảo vệ khuôn mặt khách hàng: phát hiện khuôn mặt phía server (BlazeFace tfjs), cắt bỏ phần đầu/khuôn mặt khỏi ảnh khách và che xám mọi khuôn mặt còn lại trước khi gửi ảnh cho bất kỳ nhà cung cấp AI nào; ảnh gốc không được gửi đi và không lưu lại. Ảnh kết quả AI được kiểm tra lại khuôn mặt, che xám nếu còn, xoá metadata rồi mới lưu Cloudinary và trả về (không cắt ảnh kết quả để tránh mất nội dung do nhận nhầm; mọi vùng bị nhận là mặt đều được che).
+- Virtual try-on fail-closed: nếu không phát hiện được khuôn mặt hoặc ảnh quá cận cảnh không còn đủ phần thân, API trả lỗi 422 (`FACE_NOT_DETECTED`, `BODY_TOO_SMALL`) và yêu cầu ảnh toàn thân khác thay vì gửi ảnh gốc.
 
 #### FR-07. Thông báo và dashboard
 
@@ -97,6 +99,7 @@
 | NFR-03 | Checkout tính lại giá, tồn kho, voucher và phí ship ở server. |
 | NFR-04 | Mật khẩu, OTP, token và secret dịch vụ ngoài lấy từ biến môi trường hoặc cơ chế lưu an toàn. |
 | NFR-05 | File/ảnh phải kiểm tra loại file và dung lượng trước khi lưu. |
+| NFR-05a | Ảnh khách gửi cho AI thử đồ không được chứa khuôn mặt: cắt bỏ phần đầu, che khuôn mặt còn lại, xoá EXIF và không gửi ảnh gốc cho nhà cung cấp AI. Ảnh kết quả AI cũng phải qua kiểm tra khuôn mặt (che xám nếu còn) trước khi lưu/trả về. |
 | NFR-06 | Giao diện hoạt động trên desktop/mobile và có trạng thái loading/error phù hợp. |
 | NFR-07 | Tồn kho, đơn hàng, thanh toán và hóa đơn phải có kiểm tra trạng thái/transaction phù hợp. |
 | NFR-08 | API trả mã HTTP phù hợp cho lỗi dữ liệu, xác thực, quyền, không tìm thấy và rate limit. |

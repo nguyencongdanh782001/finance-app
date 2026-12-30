@@ -2,6 +2,13 @@ import { Client, handle_file } from "@gradio/client";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
+import {
+  BodyTooSmallError,
+  FaceNotDetectedError,
+  InvalidImageError,
+  protectPersonImage,
+  protectTryOnResult,
+} from "@/lib/virtual-try-on/face-privacy";
 
 export const runtime = "nodejs";
 // The public Gradio Space can spend several minutes waking up and processing
@@ -251,18 +258,22 @@ const generateWithGemini = async ({
       ? "fashion accessory or hat"
       : "garment or clothing item";
   const prompt = `
-Edit the provided full-body person photo to show the person wearing the exact
+Edit the provided body-only person photo to show the person wearing the exact
 ${itemKind} shown in the second reference image. The product is:
 "${productTitle}".
 
 This is a virtual try-on preview for an online fashion store.
-- Preserve the person's face, identity, body, pose, skin tone, hair, hands,
-  clothing, lighting, camera angle, background, and image framing.
+- The first image has been privacy-filtered: the customer's head and face are
+  already cropped out. Keep the same body-only framing (from the shoulders or
+  neck down). Never draw, reconstruct, or add a head, face, or facial features;
+  the output must not contain any face at all, even if the product is headwear
+  or an accessory (in that case show the item on the body/torso or flat without
+  any face).
+- Preserve the person's body, pose, skin tone, hands, clothing, lighting,
+  camera angle, background, and image framing.
 - Add or replace only the clothing/accessory from the product reference. If it
-  is a hat, cap, or headwear, place it naturally on the person's head with
-  correct perspective, scale, shadows, and hair occlusion. If it is a top,
-  bottom, skirt, dress, or one-piece garment, fit it naturally to the person's
-  body while preserving the person's pose and proportions.
+  is a top, bottom, skirt, dress, one-piece garment, or bag, fit it naturally
+  to the person's body while preserving the person's pose and proportions.
 - Reproduce the product's real color, material, shape, logo placement, and
   details. Do not invent a different product.
 - Do not add text, watermark, extra people, extra accessories, or change the
@@ -497,6 +508,47 @@ export async function POST(request: Request) {
   let predictionTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
+    // Privacy first: the original upload never reaches any AI provider. We
+    // detect the customer's face, crop it out (keep the body only), mask any
+    // remaining face, then re-encode as JPEG with metadata stripped.
+    stage = "protect-person-image";
+    const rawPersonBytes = Buffer.from(await file.arrayBuffer());
+    let protectedPerson: Awaited<ReturnType<typeof protectPersonImage>>;
+    try {
+      protectedPerson = await protectPersonImage(rawPersonBytes);
+    } catch (error) {
+      if (error instanceof FaceNotDetectedError) {
+        return NextResponse.json(
+          {
+            code: "FACE_NOT_DETECTED",
+            message:
+              "Không tìm thấy khuôn mặt trong ảnh để bảo vệ quyền riêng tư. Vui lòng gửi ảnh toàn thân rõ khuôn mặt; hệ thống sẽ tự động cắt bỏ phần mặt trước khi gửi AI.",
+          },
+          { status: 422 },
+        );
+      }
+      if (error instanceof BodyTooSmallError) {
+        return NextResponse.json(
+          {
+            code: "BODY_TOO_SMALL",
+            message:
+              "Ảnh chụp quá cận cảnh, không còn đủ phần thân sau khi cắt bỏ khuôn mặt. Vui lòng gửi ảnh toàn thân (từ đầu đến chân).",
+          },
+          { status: 422 },
+        );
+      }
+      if (error instanceof InvalidImageError) {
+        return NextResponse.json(
+          {
+            code: "INVALID_IMAGE",
+            message: "Ảnh không hợp lệ hoặc không đọc được. Vui lòng chọn ảnh JPG/PNG khác.",
+          },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
+
     const productImageResponse = await fetch(jpegProductUrl(productImageUrl), {
       signal: productController.signal,
     });
@@ -524,9 +576,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const personBytes = await file.arrayBuffer();
+    const personBytes = protectedPerson.data.buffer.slice(
+      protectedPerson.data.byteOffset,
+      protectedPerson.data.byteOffset + protectedPerson.data.byteLength,
+    ) as ArrayBuffer;
     const personBlob = new Blob([personBytes], {
-      type: file.type,
+      type: protectedPerson.mimeType,
     });
     const garmentBlob = new Blob([productBytes], {
       type: productContentType,
@@ -536,19 +591,16 @@ export async function POST(request: Request) {
 
     let imageUrl: string | null = null;
     let outputBytes: ArrayBuffer | null = null;
-    let outputType = "image/png";
     if (useGemini) {
       stage = "gemini-image-generation";
       const prediction = await generateWithGemini({
         personBytes,
-        personMimeType: file.type,
+        personMimeType: protectedPerson.mimeType,
         productBytes,
         productMimeType: productContentType,
         productTitle: product.title,
         garmentCategory,
       });
-      imageUrl = `data:${prediction.mimeType};base64,${prediction.data}`;
-      outputType = prediction.mimeType;
       const decoded = Buffer.from(prediction.data, "base64");
       outputBytes = decoded.buffer.slice(
         decoded.byteOffset,
@@ -633,21 +685,19 @@ export async function POST(request: Request) {
       ]);
       if (!("data" in prediction)) {
         outputBytes = prediction.result.bytes;
-        outputType = prediction.result.mimeType;
       } else {
         imageUrl = getOutputUrl(prediction.data);
       }
     }
-    if (!imageUrl) {
+    if (!imageUrl && !outputBytes) {
       return NextResponse.json(
         { message: "AI không trả về được ảnh thử đồ." },
         { status: 502 },
       );
     }
 
-    let persistedImageUrl = imageUrl;
     stage = "download-ai-result";
-    if (!outputBytes) {
+    if (!outputBytes && imageUrl) {
       const outputResponse = await fetch(imageUrl);
       if (!outputResponse.ok) {
         return NextResponse.json(
@@ -655,15 +705,38 @@ export async function POST(request: Request) {
           { status: 502 },
         );
       }
-      outputType =
-        outputResponse.headers.get("content-type")?.split(";")[0] ||
-        "image/png";
       outputBytes = await outputResponse.arrayBuffer();
     }
+    stage = "protect-ai-result";
+    let protectedResult: Awaited<ReturnType<typeof protectTryOnResult>>;
+    try {
+      if (!outputBytes) throw new Error("AI result is empty");
+      protectedResult = await protectTryOnResult(Buffer.from(outputBytes));
+    } catch (error) {
+      console.error("Could not privacy-filter AI result", {
+        requestId,
+        error,
+      });
+      return NextResponse.json(
+        {
+          code: "AI_RESULT_PRIVACY_FAILED",
+          message:
+            "Không thể kiểm tra quyền riêng tư của ảnh AI nên ảnh chưa được hiển thị. Vui lòng thử lại.",
+          requestId,
+        },
+        { status: 502 },
+      );
+    }
+
     stage = "persist-ai-result";
-    const outputFile = new File([outputBytes], `try-on-${product.id}.png`, {
-      type: outputType,
-    });
+    const outputFile = new File(
+      [new Uint8Array(protectedResult.data)],
+      `try-on-${product.id}.jpg`,
+      { type: protectedResult.mimeType },
+    );
+    // Never fall back to the raw provider URL: it may still contain a face.
+    // If persistence fails, return the privacy-filtered image inline.
+    let persistedImageUrl = `data:${protectedResult.mimeType};base64,${protectedResult.data.toString("base64")}`;
     try {
       const uploaded = await uploadImageToCloudinary(
         outputFile,
@@ -709,6 +782,17 @@ export async function POST(request: Request) {
       provider: useGemini ? "gemini" : "vton",
       error,
     });
+    if (stage === "protect-person-image") {
+      return NextResponse.json(
+        {
+          code: "FACE_PRIVACY_FILTER_FAILED",
+          message:
+            "Không thể kiểm tra và che khuôn mặt lúc này nên ảnh chưa được gửi đi. Vui lòng thử lại.",
+          requestId,
+        },
+        { status: 503 },
+      );
+    }
     if (stage === "gemini-image-generation") {
       const providerStatus =
         error instanceof Error &&

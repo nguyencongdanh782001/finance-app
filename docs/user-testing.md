@@ -96,3 +96,11 @@ Thực nghiệm cho thấy sản phẩm đáp ứng ổn định nhu cầu sử 
 ## 9. Bảo mật và quyền riêng tư
 
 Chỉ sử dụng tài khoản và dữ liệu thử nghiệm. Không đưa thông tin cá nhân thật, mật khẩu, OTP, thông tin thanh toán hoặc dữ liệu khách hàng thật vào báo cáo. Các kết quả trong báo cáo được trình bày theo mã ẩn danh.
+
+### 9.1. Bảo vệ khuôn mặt trong AI thử đồ (virtual try-on)
+
+- Ảnh khách tải lên `/try-on` được xử lý ở server trước khi gửi AI: phát hiện khuôn mặt bằng model BlazeFace chạy nội bộ, cắt bỏ toàn bộ phần đầu (chỉ giữ phần thân từ cằm trở xuống), che xám mọi khuôn mặt còn lại trong khung (trường hợp ảnh nhiều người), xoá metadata EXIF và mã hoá lại JPEG.
+- Ảnh gốc không bao giờ được gửi tới Gemini/FASHN/Kolors/Gradio, không lưu Cloudinary và không ghi log; chỉ ảnh đã cắt/che mới đi ra khỏi server.
+- Ảnh kết quả AI được kiểm tra lại khuôn mặt; nếu còn khuôn mặt sẽ bị che xám, xoá metadata rồi mới lưu Cloudinary hoặc trả trực tiếp dạng ảnh đã xử lý.
+- Cơ chế fail-closed: không phát hiện được khuôn mặt hoặc ảnh quá cận cảnh không còn đủ phần thân → API trả 422 (`FACE_NOT_DETECTED` / `BODY_TOO_SMALL`) và hướng dẫn khách gửi ảnh toàn thân khác; tuyệt đối không gửi ảnh gốc.
+- Giao diện `/try-on` hiển thị rõ thông báo: hệ thống tự động cắt bỏ khuôn mặt, chỉ phần thân được dùng để thử đồ.

@@ -256,7 +256,9 @@ export default function VirtualTryOnClient() {
               )}
             </div>
             <p className="mt-2 text-xs leading-5 text-[#8B7A80]">
-              Ảnh đứng thẳng, thấy trọn người sẽ cho kết quả tốt hơn.
+              Ảnh đứng thẳng, thấy trọn người sẽ cho kết quả tốt hơn. Hệ thống
+              tự động cắt bỏ phần khuôn mặt trước khi gửi AI — chỉ phần thân
+              được dùng để thử đồ.
             </p>
 
             <button
@@ -313,8 +315,9 @@ export default function VirtualTryOnClient() {
             <div className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#8B7A80]">
               <Camera className="mt-0.5 size-3.5 shrink-0" />
               <span>
-                Trên điện thoại, bạn có thể chụp trực tiếp. Tránh ảnh có nhiều
-                người hoặc bị che khuất.
+                Trên điện thoại, bạn có thể chụp trực tiếp. Chỉ gửi ảnh một
+                người (chính bạn), ảnh phải thấy rõ khuôn mặt — hệ thống sẽ
+                cắt bỏ phần mặt và không gửi ảnh gốc cho AI.
               </span>
             </div>
           </section>
@@ -537,7 +540,7 @@ export default function VirtualTryOnClient() {
                 </button>
                 <a
                   href={resultUrl}
-                  download="anh-thu-do.png"
+                  download="anh-thu-do.jpg"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#3A2930] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#513B44] sm:whitespace-nowrap"
                 >
                   <Download className="size-3.5" /> Lưu ảnh
@@ -553,8 +556,8 @@ export default function VirtualTryOnClient() {
             </div>
             <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs leading-5 text-[#8B7A80]">
               <Info className="mt-0.5 size-3.5 shrink-0" />
-              Ảnh AI chỉ mang tính minh họa. Màu sắc và độ vừa vặn thực tế có
-              thể khác.
+              Ảnh AI chỉ mang tính minh họa và đã được che/cắt khuôn mặt để
+              bảo vệ quyền riêng tư. Màu sắc và độ vừa vặn thực tế có thể khác.
             </p>
           </section>
         )}
