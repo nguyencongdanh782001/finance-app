@@ -363,11 +363,35 @@ const isTimeoutError = (error: unknown) =>
     error.message.toLowerCase().includes("timeout"));
 
 const isSpaceBusyError = (error: unknown) => {
-  const message = error instanceof Error ? error.message.toLowerCase() : "";
-  return ["queue", "overloaded", "loading", "sleeping", "unavailable"].some(
-    (term) => message.includes(term),
-  );
+  const message =
+    error instanceof Error
+      ? error.message.toLowerCase()
+      : typeof error === "string"
+        ? error.toLowerCase()
+        : "";
+  return [
+    "queue",
+    "overloaded",
+    "loading",
+    "sleeping",
+    "unavailable",
+    "too many users",
+    "too many requests",
+    "rate limit",
+    "try again later",
+  ].some((term) => message.includes(term));
 };
+
+// Some public Gradio Spaces (Kolors included) answer with a plain text
+// message such as "Too many users, please try again later" instead of an
+// image URL when they are saturated. Surface that status text so callers can
+// classify it (busy -> 503) instead of trying to fetch the text as a URL.
+const getProviderText = (data: unknown): string =>
+  Array.isArray(data)
+    ? data.filter((item) => typeof item === "string").join(" ")
+    : typeof data === "string"
+      ? data
+      : "";
 
 const isSpaceInferenceError = (error: unknown) =>
   error instanceof Error &&
@@ -697,9 +721,25 @@ export async function POST(request: Request) {
         outputBytes = prediction.result.bytes;
       } else {
         imageUrl = getOutputUrl(prediction.data);
+        if (!imageUrl) {
+          // No image in the provider answer: it is usually a plain-text
+          // status message (busy / rate limited / inference error).
+          const providerMessage = getProviderText(prediction.data);
+          if (isSpaceBusyError(providerMessage)) {
+            throw new Error(providerMessage);
+          }
+          if (isSpaceInferenceError(new Error(providerMessage))) {
+            throw new Error(providerMessage);
+          }
+        }
       }
     }
     if (!imageUrl && !outputBytes) {
+      console.error("Virtual try-on provider returned no image", {
+        requestId,
+        stage,
+        provider: useGemini ? "gemini" : "vton",
+      });
       return NextResponse.json(
         { message: "AI không trả về được ảnh thử đồ." },
         { status: 502 },
