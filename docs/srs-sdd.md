@@ -81,6 +81,7 @@
 - Hỗ trợ sản phẩm đã xem, sản phẩm đã mua, gợi ý, chat assistant và virtual try-on.
 - Virtual try-on bảo vệ khuôn mặt khách hàng: phát hiện khuôn mặt phía server (BlazeFace tfjs), cắt bỏ phần đầu/khuôn mặt khỏi ảnh khách và che xám mọi khuôn mặt còn lại trước khi gửi ảnh cho bất kỳ nhà cung cấp AI nào; ảnh gốc không được gửi đi và không lưu lại. Ảnh kết quả AI được kiểm tra lại khuôn mặt, che xám nếu còn, xoá metadata rồi mới lưu Cloudinary và trả về (không cắt ảnh kết quả để tránh mất nội dung do nhận nhầm; mọi vùng bị nhận là mặt đều được che).
 - Virtual try-on fail-closed: nếu không phát hiện được khuôn mặt hoặc ảnh quá cận cảnh không còn đủ phần thân, API trả lỗi 422 (`FACE_NOT_DETECTED`, `BODY_TOO_SMALL`) và yêu cầu ảnh toàn thân khác thay vì gửi ảnh gốc.
+- Virtual try-on dùng nhiều nhà cung cấp theo thứ tự ưu tiên: `VTON_PROVIDER` (mặc định `idm` — IDM-VTON, hỗ trợ áo và đầm/váy liền) rồi `VTON_FALLBACK_PROVIDERS` (mặc định `fashn,kolors`; FASHN hỗ trợ áo, quần/chân váy, đầm/váy liền; Kolors hỗ trợ mọi loại quần áo; Gemini chỉ dùng cho phụ kiện khi có `GEMINI_API_KEY`). Provider nào bận/rate-limit/lỗi suy luận sẽ tự chuyển sang provider kế tiếp; nếu tất cả đều bận API trả 503, nếu không provider nào hỗ trợ loại sản phẩm API trả 422 kèm lý do.
 
 #### FR-07. Thông báo và dashboard
 

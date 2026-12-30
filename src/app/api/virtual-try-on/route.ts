@@ -1,4 +1,3 @@
-import { Client, handle_file } from "@gradio/client";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
@@ -13,6 +12,22 @@ import {
   resolveTryOnCategory,
   type TryOnCategoryValue,
 } from "@/lib/virtual-try-on/try-on-category";
+import {
+  DEFAULT_VTON_SPACE,
+  isCategoryAwareSpace,
+  ProviderNoImageError,
+  runGradioProvider,
+  type GradioTryOnResult,
+} from "@/lib/virtual-try-on/gradio-provider";
+import {
+  isProviderBusyError,
+  isProviderInferenceError,
+  listConfiguredProviders,
+  resolveProviderPlan,
+  unsupportedCategoryMessage,
+  type TryOnGarmentCategory,
+  type TryOnProvider,
+} from "@/lib/virtual-try-on/try-on-provider";
 
 export const runtime = "nodejs";
 // The public Gradio Space can spend several minutes waking up and processing
@@ -20,43 +35,15 @@ export const runtime = "nodejs";
 // not cancel a job while the configured hosting platform still allows it.
 export const maxDuration = 300;
 
-const DEFAULT_VTON_SPACE = "https://yisol-idm-vton.hf.space";
-const DEFAULT_KOLORS_SPACE = "Kwai-Kolors/Kolors-Virtual-Try-On";
-const DEFAULT_FASHN_SPACE = "merve/fashn-vton-1.5";
 const MAX_PERSON_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_PRODUCT_IMAGE_BYTES = 8 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = Math.max(
-  60_000,
-  Number(process.env.VTON_TIMEOUT_MS) || 240_000,
-);
-const DENOISE_STEPS = Math.max(
-  10,
-  Math.min(30, Number(process.env.VTON_DENOISE_STEPS) || 20),
-);
-const boundedNumber = (
-  value: string | undefined,
-  fallback: number,
-  minimum: number,
-  maximum: number,
-) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed)
-    ? Math.max(minimum, Math.min(maximum, parsed))
-    : fallback;
-};
 
-type GarmentCategory =
-  | "upper_body"
-  | "lower_body"
-  | "dresses"
-  | "accessory";
+type GarmentCategory = TryOnGarmentCategory;
 
 type RateBucket = { count: number; resetAt: number };
 type JsonObject = Record<string, unknown>;
 
 const rateBuckets = new Map<string, RateBucket>();
-let clientPromise: Promise<Client> | null = null;
-let fashnClientPromise: Promise<Client> | null = null;
 
 const consumeRateLimit = (key: string) => {
   const now = Date.now();
@@ -87,104 +74,6 @@ const jpegProductUrl = (url: string) =>
     ? url.replace("/upload/", "/upload/f_jpg,q_auto/")
     : url;
 
-const getVtonClient = () => {
-  if (!clientPromise) {
-    const provider = process.env.VTON_PROVIDER?.trim().toLowerCase();
-    const space =
-      process.env.VTON_SPACE_ID?.trim() ||
-      (provider === "kolors" ? DEFAULT_KOLORS_SPACE : DEFAULT_VTON_SPACE);
-    clientPromise = Client.connect(space).catch((error) => {
-      clientPromise = null;
-      throw error;
-    });
-  }
-  return clientPromise;
-};
-
-const getFashnClient = () => {
-  if (!fashnClientPromise) {
-    const space =
-      process.env.FASHN_VTON_SPACE_ID?.trim() || DEFAULT_FASHN_SPACE;
-    fashnClientPromise = Client.connect(space).catch((error) => {
-      fashnClientPromise = null;
-      throw error;
-    });
-  }
-  return fashnClientPromise;
-};
-
-const isMiragicSpace = (space: string) =>
-  space.toLowerCase().includes("miragic-ai/miragic-virtual-try-on") ||
-  space.toLowerCase().includes("miragic-ai-miragic-virtual-try-on");
-
-// The public IDM-VTON Space only exposes the original upper-body schema.
-// Miragic's known Space is category-aware; accept it automatically so a
-// missing/quoted environment flag cannot silently downgrade the provider to
-// upper-body-only mode.
-const isCategoryAwareSpace = (space: string) =>
-  space !== DEFAULT_VTON_SPACE &&
-  (process.env.VTON_CATEGORY_MODE?.trim().toLowerCase() === "true" ||
-    isMiragicSpace(space));
-
-const miragicGarmentType: Record<GarmentCategory, string> = {
-  upper_body: "Top",
-  lower_body: "Bottom",
-  dresses: "Dress/Suit",
-  accessory: "Accessory",
-};
-
-const fashnGarmentCategory: Record<GarmentCategory, string | null> = {
-  upper_body: "tops",
-  lower_body: "bottoms",
-  dresses: "one-pieces",
-  accessory: null,
-};
-
-const generateWithFashnApi = async ({
-  personBlob,
-  garmentBlob,
-  garmentCategory,
-}: {
-  personBlob: Blob;
-  garmentBlob: Blob;
-  garmentCategory: GarmentCategory;
-}) => {
-  const apiUrl = process.env.FASHN_VTON_API_URL?.trim();
-  const category = fashnGarmentCategory[garmentCategory];
-  if (!apiUrl || !category) {
-    throw new Error("FASHN self-hosted API is not configured");
-  }
-
-  const body = new FormData();
-  body.append("person_image", personBlob, "person-image");
-  body.append("garment_image", garmentBlob, "garment-image");
-  body.append("category", category);
-  body.append("garment_photo_type", "flat-lay");
-  body.append("num_timesteps", process.env.FASHN_NUM_TIMESTEPS?.trim() || "30");
-  body.append("guidance_scale", process.env.FASHN_GUIDANCE_SCALE?.trim() || "1.5");
-  body.append("seed", "42");
-  body.append("segmentation_free", "true");
-
-  const response = await fetch(`${apiUrl.replace(/\/$/, "")}/try-on`, {
-    method: "POST",
-    body,
-  });
-  if (!response.ok) {
-    throw new Error(`FASHN self-hosted API failed with ${response.status}`);
-  }
-  return {
-    bytes: await response.arrayBuffer(),
-    mimeType: response.headers.get("content-type")?.split(";")[0] || "image/png",
-  };
-};
-
-const garmentCategoryLabel: Record<GarmentCategory, string> = {
-  upper_body: "áo",
-  lower_body: "quần hoặc chân váy",
-  dresses: "đầm hoặc váy liền",
-  accessory: "nón hoặc phụ kiện",
-};
-
 const GEMINI_IMAGE_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
@@ -201,27 +90,6 @@ const getGeminiImageModel = () => {
 
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null;
-
-const getOutputUrl = (value: unknown): string | null => {
-  if (typeof value === "string") {
-    return value.startsWith("http") || value.startsWith("data:")
-      ? value
-      : null;
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const url = getOutputUrl(item);
-      if (url) return url;
-    }
-    return null;
-  }
-  if (!isObject(value)) return null;
-  for (const key of ["url", "data", "path"]) {
-    const url = getOutputUrl(value[key]);
-    if (url) return url;
-  }
-  return null;
-};
 
 const getInlineImage = (value: unknown): { data: string; mimeType: string } | null => {
   if (!isObject(value)) return null;
@@ -362,44 +230,10 @@ const isTimeoutError = (error: unknown) =>
   (error.name === "AbortError" ||
     error.message.toLowerCase().includes("timeout"));
 
-const isSpaceBusyError = (error: unknown) => {
-  const message =
-    error instanceof Error
-      ? error.message.toLowerCase()
-      : typeof error === "string"
-        ? error.toLowerCase()
-        : "";
-  return [
-    "queue",
-    "overloaded",
-    "loading",
-    "sleeping",
-    "unavailable",
-    "too many users",
-    "too many requests",
-    "rate limit",
-    "try again later",
-  ].some((term) => message.includes(term));
-};
-
-// Some public Gradio Spaces (Kolors included) answer with a plain text
-// message such as "Too many users, please try again later" instead of an
-// image URL when they are saturated. Surface that status text so callers can
-// classify it (busy -> 503) instead of trying to fetch the text as a URL.
-const getProviderText = (data: unknown): string =>
-  Array.isArray(data)
-    ? data.filter((item) => typeof item === "string").join(" ")
-    : typeof data === "string"
-      ? data
-      : "";
-
-const isSpaceInferenceError = (error: unknown) =>
-  error instanceof Error &&
-  error.message.toLowerCase().includes("an error occurred");
-
 export async function POST(request: Request) {
   const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
   let stage = "validate-request";
+  let activeProvider: TryOnProvider | null = null;
   if (!consumeRateLimit(getClientKey(request))) {
     return NextResponse.json(
       { message: "Bạn đã thử quá nhiều lần. Vui lòng chờ một phút." },
@@ -481,15 +315,21 @@ export async function POST(request: Request) {
     product.category.name,
   );
   const garmentCategory = garmentCategoryMap[resolvedTryOnCategory];
-  const configuredSpace = process.env.VTON_SPACE_ID?.trim() || DEFAULT_VTON_SPACE;
-  const provider = process.env.VTON_PROVIDER?.trim().toLowerCase() || "vton";
-  const useFashn = provider === "fashn";
-  const useKolors = provider === "kolors";
-  // Gemini is opt-in for accessories; FASHN handles clothing categories.
-  const useGemini = provider === "gemini" && garmentCategory === "accessory";
-  const categoryAwareVton =
-    useFashn || useKolors || isCategoryAwareSpace(configuredSpace);
-  const miragicSpace = isMiragicSpace(configuredSpace);
+  const vtonSpace = process.env.VTON_SPACE_ID?.trim() || DEFAULT_VTON_SPACE;
+  const isVtonCategoryAware = isCategoryAwareSpace(vtonSpace);
+  const providerSettings = {
+    primary: process.env.VTON_PROVIDER,
+    fallbacks: process.env.VTON_FALLBACK_PROVIDERS,
+  };
+  const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const providerPlan = garmentCategory
+    ? resolveProviderPlan({
+        ...providerSettings,
+        category: garmentCategory,
+        hasGeminiKey,
+        isVtonCategoryAware,
+      })
+    : [];
 
   if (!garmentCategory) {
     return NextResponse.json(
@@ -500,36 +340,17 @@ export async function POST(request: Request) {
       { status: 422 },
     );
   }
-  if (useFashn && !fashnGarmentCategory[garmentCategory]) {
+  if (providerPlan.length === 0) {
     return NextResponse.json(
       {
-        message:
-          "FASHN hiện hỗ trợ áo, quần/chân váy và đầm/váy liền; chưa hỗ trợ nón hoặc phụ kiện.",
+        message: unsupportedCategoryMessage(
+          listConfiguredProviders(providerSettings),
+          garmentCategory,
+          hasGeminiKey,
+        ),
         garmentCategory,
       },
       { status: 422 },
-    );
-  }
-  if (!useGemini && garmentCategory !== "upper_body" && !categoryAwareVton) {
-    return NextResponse.json(
-      {
-        message:
-          `Sản phẩm này thuộc nhóm ${garmentCategoryLabel[garmentCategory]}. ` +
-          "Backend AI hiện tại mới hỗ trợ áo; hãy cấu hình VTON_SPACE_ID tới Space đa danh mục để thử sản phẩm này.",
-        garmentCategory,
-      },
-      { status: 422 },
-    );
-  }
-
-  if (useGemini && !process.env.GEMINI_API_KEY?.trim()) {
-    return NextResponse.json(
-      {
-        message:
-          "Để thử đồ bằng Gemini, quản trị viên cần cấu hình GEMINI_API_KEY và GEMINI_IMAGE_MODEL ở server.",
-        garmentCategory,
-      },
-      { status: 503 },
     );
   }
 
@@ -539,7 +360,6 @@ export async function POST(request: Request) {
     () => productController.abort(),
     20_000,
   );
-  let predictionTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
     // Privacy first: the original upload never reaches any AI provider. We
@@ -620,130 +440,78 @@ export async function POST(request: Request) {
     const garmentBlob = new Blob([productBytes], {
       type: productContentType,
     });
-    const personImage = handle_file(personBlob);
-    const garmentImage = handle_file(garmentBlob);
 
     let imageUrl: string | null = null;
     let outputBytes: ArrayBuffer | null = null;
-    if (useGemini) {
-      stage = "gemini-image-generation";
-      const prediction = await generateWithGemini({
-        personBytes,
-        personMimeType: protectedPerson.mimeType,
-        productBytes,
-        productMimeType: productContentType,
-        productTitle: product.title,
-        garmentCategory,
-      });
-      const decoded = Buffer.from(prediction.data, "base64");
-      outputBytes = decoded.buffer.slice(
-        decoded.byteOffset,
-        decoded.byteOffset + decoded.byteLength,
-      ) as ArrayBuffer;
-    } else {
-      stage = "vton-image-generation";
-      const prediction = await Promise.race([
-        (async () => {
-          if (useFashn && process.env.FASHN_VTON_API_URL?.trim()) {
-            const result = await generateWithFashnApi({
-              personBlob,
-              garmentBlob,
-              garmentCategory,
-            });
-            return { selfHosted: true, result };
-          }
-          if (useFashn) {
-            const client = await getFashnClient();
-            return client.predict("/try_on", {
-              person_image: personImage,
-              garment_image: garmentImage,
-              category: fashnGarmentCategory[garmentCategory],
-              garment_photo_type: "flat-lay",
-              num_timesteps: boundedNumber(
-                process.env.FASHN_NUM_TIMESTEPS,
-                20,
-                10,
-                50,
-              ),
-              guidance_scale: boundedNumber(
-                process.env.FASHN_GUIDANCE_SCALE,
-                2,
-                1,
-                3,
-              ),
-              seed: 42,
-              segmentation_free: true,
-            });
-          }
-          const client = await getVtonClient();
-          if (useKolors) {
-            // This Space has no named API endpoint. Its public Gradio config
-            // exposes the try-on action as dependency/function index 2 with
-            // [person image, garment image, seed, random-seed] inputs.
-            return client.predict(2, [personImage, garmentImage, 0, true]);
-          }
-          // Keep the ImageEditor input in the shape expected by the public
-          // yisol Space. Its composite layer is optional; sending the person
-          // image there as well causes some Gradio versions to reject the job.
-          if (miragicSpace) {
-            return client.predict("/virtual_tryon", {
-              human_img: personImage,
-              garment_img: garmentImage,
-              garment_type: miragicGarmentType[garmentCategory],
-            });
-          }
-
-          const inputs: Record<string, unknown> = {
-            dict: {
-              background: personImage,
-              layers: [],
-              composite: null,
-            },
-            garm_img: garmentImage,
-            garment_des: product.title,
-            is_checked: true,
-            is_checked_crop: false,
-            denoise_steps: DENOISE_STEPS,
-            seed: 42,
-          };
-          // Only add this field when a custom Space explicitly supports it.
-          if (categoryAwareVton) inputs.category = garmentCategory;
-          return client.predict("/tryon", inputs);
-        })(),
-        new Promise<never>((_, reject) => {
-          predictionTimeoutId = setTimeout(
-            () => reject(new Error("Virtual try-on request timeout")),
-            REQUEST_TIMEOUT_MS,
-          );
-        }),
-      ]);
-      if (!("data" in prediction)) {
-        outputBytes = prediction.result.bytes;
-      } else {
-        imageUrl = getOutputUrl(prediction.data);
-        if (!imageUrl) {
-          // No image in the provider answer: it is usually a plain-text
-          // status message (busy / rate limited / inference error).
-          const providerMessage = getProviderText(prediction.data);
-          if (isSpaceBusyError(providerMessage)) {
-            throw new Error(providerMessage);
-          }
-          if (isSpaceInferenceError(new Error(providerMessage))) {
-            throw new Error(providerMessage);
-          }
+    let lastProviderError: unknown = null;
+    let noImageFromProvider = false;
+    for (const candidateProvider of providerPlan) {
+      activeProvider = candidateProvider;
+      try {
+        if (candidateProvider === "gemini") {
+          stage = "gemini-image-generation";
+          const prediction = await generateWithGemini({
+            personBytes,
+            personMimeType: protectedPerson.mimeType,
+            productBytes,
+            productMimeType: productContentType,
+            productTitle: product.title,
+            garmentCategory,
+          });
+          const decoded = Buffer.from(prediction.data, "base64");
+          outputBytes = decoded.buffer.slice(
+            decoded.byteOffset,
+            decoded.byteOffset + decoded.byteLength,
+          ) as ArrayBuffer;
+        } else {
+          stage = "vton-image-generation";
+          const result: GradioTryOnResult = await runGradioProvider({
+            provider: candidateProvider,
+            personBlob,
+            garmentBlob,
+            productTitle: product.title,
+            category: garmentCategory,
+          });
+          imageUrl = result.imageUrl;
+          outputBytes = result.outputBytes;
         }
+        lastProviderError = null;
+        break;
+      } catch (error) {
+        if (error instanceof ProviderNoImageError) {
+          noImageFromProvider = true;
+          lastProviderError = error;
+        } else if (
+          isProviderBusyError(error) ||
+          isProviderInferenceError(error)
+        ) {
+          lastProviderError = error;
+        } else {
+          throw error;
+        }
+        const hasNextProvider =
+          providerPlan.indexOf(candidateProvider) < providerPlan.length - 1;
+        console.warn("Virtual try-on provider failed, trying fallback", {
+          requestId,
+          provider: candidateProvider,
+          willFallback: hasNextProvider,
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
     if (!imageUrl && !outputBytes) {
-      console.error("Virtual try-on provider returned no image", {
-        requestId,
-        stage,
-        provider: useGemini ? "gemini" : "vton",
-      });
-      return NextResponse.json(
-        { message: "AI không trả về được ảnh thử đồ." },
-        { status: 502 },
-      );
+      if (noImageFromProvider && !isProviderBusyError(lastProviderError) && !isProviderInferenceError(lastProviderError)) {
+        console.error("Virtual try-on provider returned no image", {
+          requestId,
+          stage,
+          provider: activeProvider,
+        });
+        return NextResponse.json(
+          { message: "AI không trả về được ảnh thử đồ." },
+          { status: 502 },
+        );
+      }
+      throw lastProviderError ?? new ProviderNoImageError();
     }
 
     stage = "download-ai-result";
@@ -808,7 +576,7 @@ export async function POST(request: Request) {
         { status: 504 },
       );
     }
-    if (isSpaceBusyError(error)) {
+    if (isProviderBusyError(error)) {
       return NextResponse.json(
         {
           message:
@@ -817,7 +585,7 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
-    if (isSpaceInferenceError(error)) {
+    if (isProviderInferenceError(error)) {
       return NextResponse.json(
         {
           message:
@@ -829,7 +597,7 @@ export async function POST(request: Request) {
     console.error("Virtual try-on request failed", {
       requestId,
       stage,
-      provider: useGemini ? "gemini" : "vton",
+      provider: activeProvider,
       error,
     });
     if (stage === "protect-person-image") {
@@ -871,6 +639,5 @@ export async function POST(request: Request) {
     );
   } finally {
     clearTimeout(productTimeoutId);
-    if (predictionTimeoutId) clearTimeout(predictionTimeoutId);
   }
 }
