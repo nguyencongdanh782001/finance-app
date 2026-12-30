@@ -9,6 +9,10 @@ import {
   protectPersonImage,
   protectTryOnResult,
 } from "@/lib/virtual-try-on/face-privacy";
+import {
+  resolveTryOnCategory,
+  type TryOnCategoryValue,
+} from "@/lib/virtual-try-on/try-on-category";
 
 export const runtime = "nodejs";
 // The public Gradio Space can spend several minutes waking up and processing
@@ -438,7 +442,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const garmentCategoryMap: Record<typeof product.category.tryOnCategory, GarmentCategory | null> = {
+  const garmentCategoryMap: Record<TryOnCategoryValue, GarmentCategory | null> = {
     UPPER_BODY: "upper_body",
     LOWER_BODY: "lower_body",
     DRESSES: "dresses",
@@ -446,7 +450,13 @@ export async function POST(request: Request) {
     ACCESSORIES: "accessory",
     NOT_SUPPORTED: null,
   };
-  const garmentCategory = garmentCategoryMap[product.category.tryOnCategory];
+  // Categories saved before the try-on field existed default to NOT_SUPPORTED;
+  // fall back to inferring the type from the category name.
+  const resolvedTryOnCategory = resolveTryOnCategory(
+    product.category.tryOnCategory,
+    product.category.name,
+  );
+  const garmentCategory = garmentCategoryMap[resolvedTryOnCategory];
   const configuredSpace = process.env.VTON_SPACE_ID?.trim() || DEFAULT_VTON_SPACE;
   const provider = process.env.VTON_PROVIDER?.trim().toLowerCase() || "vton";
   const useFashn = provider === "fashn";
@@ -461,7 +471,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         message: "Loại sản phẩm này chưa được AI thử đồ hỗ trợ.",
-        garmentCategory: product.category.tryOnCategory,
+        garmentCategory: resolvedTryOnCategory,
       },
       { status: 422 },
     );

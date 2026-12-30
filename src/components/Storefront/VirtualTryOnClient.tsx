@@ -16,6 +16,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { resolveTryOnCategory } from "@/lib/virtual-try-on/try-on-category";
 
 type Product = {
   id: number;
@@ -48,11 +49,17 @@ const garmentCategoryLabels: Record<GarmentCategory, string> = {
 
 const getGarmentCategory = (
   product: Product,
-): Exclude<GarmentCategory, "all"> =>
-  product.category?.tryOnCategory &&
-  product.category.tryOnCategory in garmentCategoryLabels
-    ? (product.category.tryOnCategory as Exclude<GarmentCategory, "all">)
-    : "UNKNOWN";
+): Exclude<GarmentCategory, "all"> => {
+  // Categories saved before the try-on field existed default to
+  // NOT_SUPPORTED, so fall back to inferring from the category name.
+  const resolved = resolveTryOnCategory(
+    (product.category?.tryOnCategory as
+      | Parameters<typeof resolveTryOnCategory>[0]
+      | undefined) ?? null,
+    product.category?.name,
+  );
+  return resolved in garmentCategoryLabels ? resolved : "UNKNOWN";
+};
 
 const formatPrice = (value: number | string) =>
   `${new Intl.NumberFormat("vi-VN").format(Number(value))}đ`;
