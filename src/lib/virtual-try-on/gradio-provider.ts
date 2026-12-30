@@ -76,13 +76,25 @@ export const resolveVtonSpace = (provider: TryOnProvider): string => {
 
 const clientCache = new Map<string, Promise<Client>>();
 
+// Anonymous ZeroGPU Spaces share a small per-IP quota; a Hugging Face token
+// (HF_TOKEN) raises it. Pass the token when configured.
+const getGradioToken = (): `hf_${string}` | undefined => {
+  const token = process.env.HF_TOKEN?.trim();
+  return token && token.startsWith("hf_")
+    ? (token as `hf_${string}`)
+    : undefined;
+};
+
 const getGradioClient = (space: string) => {
   let promise = clientCache.get(space);
   if (!promise) {
-    promise = Client.connect(space).catch((error) => {
-      clientCache.delete(space);
-      throw error;
-    });
+    const token = getGradioToken();
+    promise = Client.connect(space, token ? { token } : undefined).catch(
+      (error) => {
+        clientCache.delete(space);
+        throw error;
+      },
+    );
     clientCache.set(space, promise);
   }
   return promise;

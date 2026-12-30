@@ -154,6 +154,18 @@ test("isProviderBusyError and isProviderInferenceError classify status text", ()
     true,
   );
   assert.equal(isProviderBusyError(new Error("Rate limit exceeded")), true);
+  assert.equal(
+    isProviderBusyError(
+      "You have exceeded your ZeroGPU quota (60s requested vs. 84s left).",
+    ),
+    true,
+  );
+  assert.equal(
+    isProviderBusyError(
+      "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota",
+    ),
+    true,
+  );
   assert.equal(isProviderBusyError("Cannot parse input image"), false);
   assert.equal(
     isProviderInferenceError(new Error("An error occurred while processing")),

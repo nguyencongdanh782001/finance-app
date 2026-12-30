@@ -165,6 +165,10 @@ export const isProviderBusyError = (error: unknown): boolean => {
     "too many requests",
     "rate limit",
     "try again later",
+    "quota",
+    "zero gpu",
+    "exceeded your",
+    "authenticate with a hugging face token",
   ].some((term) => message.includes(term));
 };
 
