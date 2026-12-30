@@ -44,6 +44,10 @@ export const parseProviderList = (
   return parsed;
 };
 
+// Fallback order used when VTON_FALLBACK_PROVIDERS is not configured, so a
+// deployment that only sets VTON_PROVIDER still survives a busy primary Space.
+export const DEFAULT_FALLBACK_PROVIDERS: TryOnProvider[] = ["fashn", "kolors"];
+
 // Providers named in env, in priority order (primary first, duplicates removed).
 export const listConfiguredProviders = ({
   primary,
@@ -54,7 +58,11 @@ export const listConfiguredProviders = ({
 }): TryOnProvider[] => {
   const normalizedPrimary =
     normalizeTryOnProvider(primary) ?? DEFAULT_TRY_ON_PROVIDER;
-  const requested = [normalizedPrimary, ...parseProviderList(fallbacks)];
+  const fallbackList =
+    fallbacks === undefined || fallbacks === null
+      ? DEFAULT_FALLBACK_PROVIDERS
+      : parseProviderList(fallbacks);
+  const requested = [normalizedPrimary, ...fallbackList];
   return requested.filter(
     (provider, index) => requested.indexOf(provider) === index,
   );

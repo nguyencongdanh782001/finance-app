@@ -30,7 +30,14 @@ test("parseProviderList splits, dedupes and ignores unknown providers", () => {
 
 test("listConfiguredProviders defaults primary to IDM and keeps order", () => {
   assert.equal(DEFAULT_TRY_ON_PROVIDER, "idm");
-  assert.deepEqual(listConfiguredProviders({ primary: null }), ["idm"]);
+  assert.deepEqual(listConfiguredProviders({ primary: null }), [
+    "idm",
+    "fashn",
+    "kolors",
+  ]);
+  assert.deepEqual(listConfiguredProviders({ primary: null, fallbacks: "" }), [
+    "idm",
+  ]);
   assert.deepEqual(
     listConfiguredProviders({ primary: "idm", fallbacks: "fashn,kolors,idm" }),
     ["idm", "fashn", "kolors"],
@@ -111,6 +118,7 @@ test("resolveProviderPlan keeps legacy vton for Gemini-configured clothing", () 
       primary: "gemini",
       category: "upper_body",
       hasGeminiKey: true,
+      fallbacks: "",
     }),
     ["vton"],
   );
@@ -119,6 +127,7 @@ test("resolveProviderPlan keeps legacy vton for Gemini-configured clothing", () 
       primary: "gemini",
       category: "accessory",
       hasGeminiKey: false,
+      fallbacks: "",
     }),
     [],
   );
