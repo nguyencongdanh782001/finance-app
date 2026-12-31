@@ -41,6 +41,19 @@ export const FACE_MARGIN_RATIO = 0.12;
 export const MASK_PADDING_RATIO = 0.2;
 export const MINIMUM_BODY_HEIGHT_RATIO = 0.25;
 
+// Stricter bar for AI result images: BlazeFace can score moderately (0.6–0.8)
+// on printed text or clothing patterns in a single view, while real faces
+// score ~0.95+ and stay detectable when the crop is mirrored.
+export const STRICT_VERIFY_SCORE_THRESHOLD = 0.9;
+export const STRICT_MIRROR_VERIFY_SCORE_THRESHOLD = 0.8;
+
+export const passesStrictFaceVerification = (
+  directScore: number,
+  mirrorScore: number,
+) =>
+  directScore >= STRICT_VERIFY_SCORE_THRESHOLD &&
+  mirrorScore >= STRICT_MIRROR_VERIFY_SCORE_THRESHOLD;
+
 const clamp = (value: number, minimum: number, maximum: number) =>
   Math.min(maximum, Math.max(minimum, value));
 

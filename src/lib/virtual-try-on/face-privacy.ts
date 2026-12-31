@@ -117,7 +117,10 @@ export const protectTryOnResult = async (
   input: Buffer,
 ): Promise<ProtectedImage> => {
   const image = await decodeNormalizedImage(input);
-  const faces = await detectFaces(image);
+  // Result images use the strict check: a minted face still scores ~0.95+ so
+  // it gets masked, while BlazeFace false positives on printed text or fabric
+  // patterns (0.6–0.8) no longer paint grey boxes over the outfit.
+  const faces = await detectFaces(image, { strict: true });
   const plan =
     faces.length > 0
       ? maskAllFaces(image.width, image.height, faces)

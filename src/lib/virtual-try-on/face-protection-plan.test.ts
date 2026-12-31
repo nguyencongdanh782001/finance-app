@@ -8,6 +8,7 @@ import {
   expandBox,
   maskAllFaces,
   overlapOverSmaller,
+  passesStrictFaceVerification,
   planFaceProtection,
   type BoundingBox,
   type DetectedFace,
@@ -138,4 +139,14 @@ test("planFaceProtection ignores a low false-positive below the body", () => {
   assert.equal(plan.crop.y1, 380);
   assert.equal(plan.masks.length, 1);
   assert.ok(plan.masks[0].y1 >= plan.crop.y1);
+});
+
+test("passesStrictFaceVerification accepts confident mirror-stable detections", () => {
+  assert.equal(passesStrictFaceVerification(0.99, 0.94), true);
+  assert.equal(passesStrictFaceVerification(0.9, 0.8), true);
+  // Real faces score high; text/clothing false positives hover around 0.6–0.8.
+  assert.equal(passesStrictFaceVerification(0.77, 0.97), false);
+  assert.equal(passesStrictFaceVerification(0.97, 0.0), false);
+  assert.equal(passesStrictFaceVerification(0.89, 0.99), false);
+  assert.equal(passesStrictFaceVerification(0.99, 0.79), false);
 });

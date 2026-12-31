@@ -9,6 +9,7 @@ import {
   boxUnion,
   clampBox,
   dedupeFaceCandidates,
+  passesStrictFaceVerification,
   type BoundingBox,
   type DetectedFace,
 } from "./face-protection-plan.ts";
@@ -66,11 +67,14 @@ const tileStarts = (size: number, tileSize: number): number[] => {
   ];
 };
 
+type VerifiedFace = { box: BoundingBox; score: number };
+
 const verifyCandidate = async (
   model: FaceModel,
   image: NormalizedImage,
   candidateBox: BoundingBox,
-): Promise<BoundingBox | null> => {
+  mirror = false,
+): Promise<VerifiedFace | null> => {
   const box = clampBox(candidateBox, image.width, image.height);
   const boxWidth = box.x2 - box.x1;
   const boxHeight = box.y2 - box.y1;
@@ -91,8 +95,13 @@ const verifyCandidate = async (
   const top = Math.floor(region.y1);
   const width = Math.max(1, Math.ceil(region.x2) - left);
   const height = Math.max(1, Math.ceil(region.y2) - top);
-  const crop = await sharp(image.data, rawImageInput(image))
-    .extract({ left, top, width, height })
+  const extractor = sharp(image.data, rawImageInput(image)).extract({
+    left,
+    top,
+    width,
+    height,
+  });
+  const crop = await (mirror ? extractor.flop() : extractor)
     .resize({ width: VERIFY_SIZE, height: VERIFY_SIZE, fit: "inside" })
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -105,29 +114,48 @@ const verifyCandidate = async (
   const scaleX = width / crop.info.width;
   const scaleY = height / crop.info.height;
 
-  let best: { box: BoundingBox; iou: number } | null = null;
+  let best: VerifiedFace | null = null;
   for (const prediction of predictions) {
     if (prediction.score < VERIFY_SCORE_THRESHOLD) continue;
+    // A mirrored crop flips x back into the original frame.
+    const mappedX1 = mirror
+      ? left + width - prediction.box.x2 * scaleX
+      : left + prediction.box.x1 * scaleX;
+    const mappedX2 = mirror
+      ? left + width - prediction.box.x1 * scaleX
+      : left + prediction.box.x2 * scaleX;
     const mapped = clampBox(
       {
-        x1: left + prediction.box.x1 * scaleX,
+        x1: mappedX1,
         y1: top + prediction.box.y1 * scaleY,
-        x2: left + prediction.box.x2 * scaleX,
+        x2: mappedX2,
         y2: top + prediction.box.y2 * scaleY,
       },
       image.width,
       image.height,
     );
     const iou = boxIoU(mapped, box);
-    if (iou >= VERIFY_IOU_THRESHOLD && (!best || iou > best.iou)) {
-      best = { box: mapped, iou };
+    if (iou >= VERIFY_IOU_THRESHOLD && (!best || prediction.score > best.score)) {
+      best = { box: mapped, score: prediction.score };
     }
   }
-  return best?.box ?? null;
+  return best;
+};
+
+export type DetectFacesOptions = {
+  /**
+   * Require a stronger, mirror-stable match (used on AI result images). The
+   * customer photo keeps the lenient check so a real face is never missed and
+   * the fail-closed crop still happens; on result images we only want to mask
+   * things that are confidently a face, avoiding grey boxes on clothing or
+   * background text.
+   */
+  strict?: boolean;
 };
 
 export const detectFaces = async (
   image: NormalizedImage,
+  options: DetectFacesOptions = {},
 ): Promise<DetectedFace[]> => {
   const model = await getFaceModel();
   const detectionScale = Math.min(
@@ -210,13 +238,21 @@ export const detectFaces = async (
 
   const faces: DetectedFace[] = [];
   for (const candidate of dedupeFaceCandidates(candidates)) {
-    const verifiedBox = await verifyCandidate(model, image, candidate.box);
-    if (verifiedBox) {
-      faces.push({
-        box: boxUnion(candidate.box, verifiedBox),
-        score: candidate.score,
-      });
+    const verified = await verifyCandidate(model, image, candidate.box);
+    if (!verified) continue;
+    if (options.strict) {
+      const mirrored = await verifyCandidate(model, image, candidate.box, true);
+      if (
+        !mirrored ||
+        !passesStrictFaceVerification(verified.score, mirrored.score)
+      ) {
+        continue;
+      }
     }
+    faces.push({
+      box: boxUnion(candidate.box, verified.box),
+      score: candidate.score,
+    });
   }
   return faces;
 };
